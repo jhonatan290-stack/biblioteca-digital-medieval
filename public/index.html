@@ -1,0 +1,2943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Biblioteca Digital Medieval: consulta el catálogo de libros, filtra por categorías y solicita préstamos en línea de forma rápida y sencilla.">
+    <title>Biblioteca Digital Medieval - Tu Universo de Conocimiento</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tipografías Medievales y Clásicas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;800&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+
+    <style>
+        /* Variables de Diseño Medieval (CSS del usuario) */
+        :root {
+            --bg-dark: #1c1612;
+            --parchment-light: #e8d5b5;
+            --parchment-mid: #d8be96;
+            --parchment-dark: #b69464;
+            --ink-brown: #2b1d12;
+            --ink-muted: #5c4330;
+            --gold-primary: #d4a84f;
+            --gold-dark: #9c7228;
+            --crimson-cap: #8b2626;
+            --slate-btn: #2d3339;
+            --banner-brown: #4e3524;
+            --border-wood: #5e3f28;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #14100d;
+            color: var(--ink-brown);
+            font-family: 'Crimson Text', Georgia, serif;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Contenedor principal tipo dispositivo / manuscrito */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--parchment-light);
+            box-shadow:
+                0 0 40px rgba(0, 0, 0, 0.85),
+                inset 0 2px 0 rgba(255, 240, 205, 0.35),
+                inset 0 -3px 0 rgba(0, 0, 0, 0.4);
+            border: 6px solid #261c15;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        /* Bisel tallado: doble filete dorado bajo el borde del marco */
+        .app-container::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1.5px solid rgba(212, 163, 56, 0.4);
+            border-radius: 10px;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* =========================================
+           HERO (PORTADA ABADÍA MEDIEVAL)
+           ========================================= */
+        .hero-section {
+            position: relative;
+            padding: 56px 20px 50px;
+            text-align: center;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #2b1d12;
+            border-bottom: 4px solid #3d2817;
+            overflow: hidden;
+        }
+
+        /* Lavado pictórico suave: la ilustración se ve nítida (como la referencia) */
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 75% 55% at 50% 32%, rgba(255, 248, 230, 0.20) 0%, rgba(255, 248, 230, 0) 72%),
+                linear-gradient(180deg, rgba(245, 232, 208, 0.12) 0%, rgba(226, 203, 168, 0.08) 48%, rgba(43, 29, 18, 0.34) 74%, rgba(43, 29, 18, 0.66) 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 36rem;
+            margin: 0 auto;
+        }
+
+        .hero-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 1.72rem;
+            line-height: 1.25;
+            color: #1f140c;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 3px rgba(255, 248, 235, 0.95), 0 0 16px rgba(255, 248, 235, 0.8);
+            margin-bottom: 14px;
+        }
+
+        /* Letra Capitular Iluminada ("T") */
+        .drop-cap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 1.85rem;
+            color: var(--crimson-cap);
+            background: linear-gradient(135deg, #f3e0b8 0%, #c9a15b 100%);
+            border: 2px solid #6e4e23;
+            box-shadow: inset 0 0 4px rgba(139, 38, 38, 0.4), 0 2px 4px rgba(0, 0, 0, 0.35);
+            width: 40px;
+            height: 40px;
+            margin-right: 4px;
+            vertical-align: middle;
+            border-radius: 3px;
+        }
+
+        .hero-subtitle {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.18rem;
+            font-weight: 600;
+            color: #1e140c;
+            background: rgba(242, 229, 205, 0.62);
+            display: inline-block;
+            padding: 3px 14px;
+            border-radius: 4px;
+            margin-bottom: 18px;
+            text-shadow: 0 1px 2px rgba(255, 248, 235, 0.9);
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-medieval {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-medieval:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.07);
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #f4e8cd 0%, #dcc79c 100%);
+            color: #1f140c;
+            border: 2px solid #593d12;
+        }
+
+        .btn-slate {
+            background: linear-gradient(180deg, #3d4c5e 0%, #232c38 100%);
+            color: #f3e6cf;
+            border: 2px solid #14181d;
+        }
+
+        /* Botón compacto de préstamo bajo cada tomo (alineado al pie de la tarjeta) */
+        .parchment-body .btn-book {
+            margin-top: auto;
+            width: 100%;
+            padding: 5px 2px;
+            font-size: 9.5px;
+            line-height: 1.2;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+
+        /* Ornamentos dorados en las esquinas inferiores del pergamino */
+        .corner-bottom {
+            position: absolute;
+            bottom: 6px;
+            width: 56px;
+            height: 56px;
+            pointer-events: none;
+            opacity: 0.92;
+        }
+        .corner-bottom.corner-bl { left: 8px; transform: scaleY(-1); }
+        .corner-bottom.corner-br { right: 8px; transform: rotate(180deg); }
+
+        /* ===== Modal de Políticas ===== */
+        .policy-tab {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #f4e8cd 0%, #dcc79c 100%);
+            color: #2b1d12;
+            border: 1.5px solid #593d12;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .policy-tab:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        .policy-section h4 {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: #8b2626;
+            border-bottom: 1px solid rgba(140, 102, 56, 0.45);
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .policy-section p,
+        .policy-section li {
+            font-family: 'Crimson Text', Georgia, serif;
+            font-size: 1rem;
+            line-height: 1.55;
+            color: #2b1d12;
+        }
+
+        .policy-section ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+
+        .policy-section li {
+            margin-bottom: 4px;
+        }
+
+        .policy-section strong {
+            color: #6b1d1d;
+        }
+
+        #policyContent::-webkit-scrollbar { width: 10px; }
+        #policyContent::-webkit-scrollbar-track { background: rgba(92, 60, 26, 0.15); border-radius: 6px; }
+        #policyContent::-webkit-scrollbar-thumb { background: #8c6638; border-radius: 6px; }
+
+        .policy-link {
+            display: inline-block;
+            padding: 6px 6px;
+            color: #7a5330;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            transition: color 0.15s ease;
+        }
+        .policy-link:hover { color: #8b2626; }
+
+        /* ===== Botón flotante de WhatsApp ===== */
+        .whatsapp-float {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 45;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #25d366 0%, #128c7e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+            border: 2.5px solid #f4e4c1;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .whatsapp-float:hover {
+            transform: scale(1.08) translateY(-2px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+        }
+        .whatsapp-float:focus-visible {
+            outline: 3px solid #d4a338;
+            outline-offset: 3px;
+        }
+        .whatsapp-float svg { width: 30px; height: 30px; fill: #fff; }
+        .whatsapp-float::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border-radius: 50%;
+            border: 2px solid rgba(37, 211, 102, 0.55);
+            animation: waPulse 2.4s ease-out infinite;
+        }
+        @keyframes waPulse {
+            0%   { transform: scale(0.85); opacity: 0.9; }
+            70%  { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(1.25); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .whatsapp-float::after { animation: none; }
+        }
+        .whatsapp-footer-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: linear-gradient(180deg, #25d366 0%, #128c7e 100%);
+            color: #fff !important;
+            text-decoration: none !important;
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .whatsapp-footer-link:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .whatsapp-footer-link svg { width: 15px; height: 15px; fill: #fff; }
+
+        /* ===== Barra de sesión (login / usuario) ===== */
+        .session-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 8px 14px;
+            background: linear-gradient(180deg, #3a2210 0%, #2b1a0c 100%);
+            border-bottom: 2px solid #8c6239;
+            position: relative;
+            z-index: 30;
+            min-height: 46px;
+        }
+        .btn-auth {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 7px 14px;
+            border-radius: 5px;
+            background: linear-gradient(180deg, #f4e8cd 0%, #dcc79c 100%);
+            color: #2b1d12;
+            border: 1.5px solid #593d12;
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+            white-space: nowrap;
+        }
+        .btn-auth:hover { transform: translateY(-1px); filter: brightness(1.05); }
+        .btn-auth.btn-auth-ghost {
+            background: transparent;
+            color: #f4e4c1;
+            border-color: #d4a338;
+        }
+        .btn-auth.btn-auth-ghost:hover { background: rgba(212, 163, 56, 0.18); }
+
+        .user-chip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px 5px 6px;
+            border-radius: 24px;
+            background: rgba(244, 228, 193, 0.12);
+            border: 1.5px solid #d4a338;
+            color: #f4e4c1;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .user-chip:hover { background: rgba(244, 228, 193, 0.22); }
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8f1d1d, #5c1010);
+            border: 1.5px solid #d4a338;
+            color: #f9efd8;
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .user-chip-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 11.5px;
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rol-tag {
+            font-size: 8.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: #d4a338;
+            color: #2b1d12;
+        }
+        .rol-tag.rol-profesor { background: #2e5e8f; color: #f4f8ff; }
+
+        /* ===== Formularios de login ===== */
+        .auth-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+        .auth-tab {
+            flex: 1;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 9px 6px;
+            border-radius: 5px;
+            background: rgba(216, 190, 150, 0.5);
+            color: #5c4330;
+            border: 1.5px solid #8c6638;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .auth-tab.active {
+            background: linear-gradient(180deg, #694426 0%, #3a2210 100%);
+            color: #f6e7c8;
+            border-color: #d4a338;
+        }
+        .field { margin-bottom: 11px; }
+        .field label {
+            display: block;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #3b210c;
+            margin-bottom: 4px;
+        }
+        .field input, .field select {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 5px;
+            background: #faf2e1;
+            border: 1.5px solid #7c582b;
+            color: #261407;
+            font-size: 14px;
+            font-family: 'Crimson Text', Georgia, serif;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: #8f1d1d;
+            box-shadow: 0 0 0 3px rgba(143, 29, 29, 0.18);
+        }
+        .field-hint { font-size: 11px; color: #7a5730; margin-top: 3px; font-style: italic; }
+
+        .auth-error {
+            background: #8f1d1d;
+            color: #fdf3e3;
+            border: 1.5px solid #5c1010;
+            border-radius: 5px;
+            padding: 9px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 11px;
+        }
+        .auth-ok {
+            background: #294d32;
+            color: #f5eedc;
+            border: 1.5px solid #d4a338;
+            border-radius: 5px;
+            padding: 9px 11px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 11px;
+        }
+
+        .role-picker { display: flex; gap: 8px; margin-bottom: 11px; }
+        .role-option {
+            flex: 1;
+            padding: 10px 6px;
+            border-radius: 6px;
+            background: rgba(250, 242, 225, 0.8);
+            border: 2px solid #8c6638;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+        .role-option:hover { border-color: #d4a338; }
+        .role-option.selected {
+            background: linear-gradient(180deg, #f4e8cd 0%, #e3d0a4 100%);
+            border-color: #8f1d1d;
+            box-shadow: inset 0 0 12px rgba(143, 29, 29, 0.15);
+        }
+        .role-option .role-icon { font-size: 22px; display: block; margin-bottom: 3px; }
+        .role-option .role-name {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 12px;
+            color: #2b1d12;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== Zona de usuario ===== */
+        .userzone-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #8c6638/50;
+            margin-bottom: 12px;
+        }
+        .userzone-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8f1d1d, #5c1010);
+            border: 2.5px solid #d4a338;
+            color: #f9efd8;
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+        .loan-card {
+            background: rgba(250, 242, 225, 0.75);
+            border: 1.5px solid #8c6638;
+            border-radius: 7px;
+            padding: 11px 13px;
+            margin-bottom: 9px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .loan-card.loan-active { border-left: 5px solid #2e7d46; }
+        .loan-card.loan-returned { border-left: 5px solid #7a5730; opacity: 0.82; }
+        .loan-card.loan-overdue { border-left: 5px solid #8f1d1d; }
+        .loan-info { flex: 1; min-width: 180px; }
+        .loan-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 13.5px;
+            color: #261407;
+            line-height: 1.25;
+        }
+        .loan-dates { font-size: 12px; color: #5c4330; margin-top: 3px; }
+        .loan-status {
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 9px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        .status-activo { background: #294d32; color: #d9f2df; }
+        .status-devuelto { background: #6b5233; color: #f0e4cd; }
+        .status-retrasado { background: #8f1d1d; color: #fbe9e9; }
+        .btn-return {
+            font-family: 'Cinzel', serif;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 6px 11px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #f4e8cd 0%, #dcc79c 100%);
+            color: #2b1d12;
+            border: 1.5px solid #593d12;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-return:hover { filter: brightness(1.06); }
+        .empty-loans {
+            text-align: center;
+            padding: 22px 14px;
+            color: #7a5730;
+            font-style: italic;
+            background: rgba(216, 190, 150, 0.35);
+            border: 1.5px dashed #8c6638;
+            border-radius: 7px;
+        }
+        .userzone-section-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 800;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: #8b2626;
+            margin: 14px 0 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .userzone-section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(140, 102, 56, 0.5);
+        }
+
+        /* =========================================
+           2. CUERPO DE PERGAMINO ENVEJECIDO
+           (continuación del CSS cortado del usuario)
+           ========================================= */
+        .parchment-body {
+            padding: 26px 14px 34px;
+            position: relative;
+            flex: 1;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-cinzel-dec {
+            font-family: 'Cinzel Decorative', serif;
+        }
+
+        .font-gothic {
+            font-family: 'UnifrakturMaguntia', cursive;
+        }
+
+        /* Pergamino del modal (variables del usuario) */
+        .parchment-sheet {
+            background-color: var(--parchment-light);
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.15'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse 40% 25% at 18% 72%, rgba(124, 84, 40, 0.16) 0%, transparent 72%),
+                radial-gradient(ellipse 32% 20% at 85% 24%, rgba(110, 72, 32, 0.13) 0%, transparent 72%),
+                radial-gradient(circle at 50% 30%, rgba(255, 250, 235, 0.5) 0%, rgba(216, 190, 150, 0.35) 65%, rgba(92, 67, 48, 0.55) 100%),
+                repeating-linear-gradient(45deg, rgba(139, 98, 52, 0.03) 0px, rgba(139, 98, 52, 0.03) 2px, transparent 2px, transparent 6px);
+            background-repeat: repeat, no-repeat, no-repeat, no-repeat, repeat;
+            background-size: 240px 240px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+            background-blend-mode: multiply, multiply, multiply, normal, normal;
+            box-shadow:
+                inset 0 0 60px rgba(74, 46, 18, 0.5),
+                0 15px 40px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+
+        /* Barra de Búsqueda Pergamino Enrollado */
+        .scroll-search-container {
+            position: relative;
+            background: linear-gradient(180deg, #ede0c4 0%, #f8efd9 50%, #dfd0af 100%);
+            border-top: 2px solid #7c582b;
+            border-bottom: 2px solid #63431d;
+            box-shadow: 0 6px 14px rgba(42, 24, 8, 0.35);
+        }
+
+        /* Rodillos laterales del pergamino de búsqueda */
+        .scroll-roller-left, .scroll-roller-right {
+            width: 18px;
+            background: linear-gradient(90deg, #6e4920 0%, #d9bc86 35%, #f4e7cb 60%, #7d5527 100%);
+            border: 1.5px solid #452a0e;
+            border-radius: 6px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .scroll-roller-left::before, .scroll-roller-left::after,
+        .scroll-roller-right::before, .scroll-roller-right::after {
+            content: '';
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            height: 6px;
+            background: #4e3112;
+            border-radius: 2px;
+        }
+        .scroll-roller-left::before, .scroll-roller-right::before { top: -5px; }
+        .scroll-roller-left::after, .scroll-roller-right::after { bottom: -5px; }
+
+        /* Estandarte / Banner Seleccionar Categorías */
+        .medieval-banner {
+            background: linear-gradient(180deg, #694426 0%, #4e3119 50%, #3a2210 100%);
+            border-top: 2px solid #8c6239;
+            border-bottom: 3px solid #241306;
+            color: #f6e7c8;
+            box-shadow: 0 8px 16px rgba(34, 18, 5, 0.45);
+            position: relative;
+        }
+
+        /* Tarjetas de Categoría con Marco Tallado */
+        .category-frame {
+            background: linear-gradient(180deg, rgba(247, 236, 212, 0.85) 0%, rgba(226, 203, 158, 0.9) 100%);
+            border: 4px solid #4a3118;
+            outline: 2px solid #8c6638;
+            outline-offset: -8px;
+            box-shadow: 
+                inset 0 0 20px rgba(92, 60, 26, 0.35),
+                0 6px 14px rgba(38, 22, 7, 0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .category-frame:hover {
+            transform: translateY(-4px);
+            box-shadow: 
+                inset 0 0 15px rgba(212, 163, 56, 0.4),
+                0 10px 20px rgba(38, 22, 7, 0.5);
+            border-color: #6b441e;
+        }
+
+        /* Ocultar barra de desplazamiento manteniendo funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Tarjeta de Libro con relieve de tomo antiguo */
+        .book-tome {
+            box-shadow: 
+                -3px 4px 8px rgba(28, 15, 4, 0.55),
+                inset 3px 0 6px rgba(255, 255, 255, 0.25),
+                inset -2px 0 4px rgba(0, 0, 0, 0.4);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .book-tome:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 
+                -4px 10px 18px rgba(28, 15, 4, 0.7),
+                0 0 12px rgba(212, 163, 56, 0.45);
+        }
+
+        /* Bordes rasgados del pergamino + textura realista de papel envejecido */
+        .parchment-body {
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 18' preserveAspectRatio='none'%3E%3Cpath fill='%23261c15' d='M0,0H600V7L588,13L576,6L564,14L552,8L540,15L528,7L516,12L504,5L492,14L480,9L468,15L456,6L444,12L432,5L420,15L408,8L396,13L384,7L372,12L360,5L348,14L336,9L324,15L312,6L300,12L288,5L276,14L264,8L252,15L240,7L228,12L216,5L204,14L192,9L180,15L168,6L156,12L144,5L132,14L120,8L108,15L96,7L84,12L72,5L60,14L48,9L36,15L24,6L12,13L0,8Z'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 18' preserveAspectRatio='none'%3E%3Cpath fill='%23261c15' d='M0,18H600V10L588,5L576,12L564,6L552,13L540,7L528,12L516,5L504,11L492,6L480,13L468,8L456,5L444,12L432,7L420,13L408,6L396,11L384,5L372,12L360,8L348,13L336,6L324,11L312,5L300,12L288,7L276,13L264,6L252,11L240,5L228,12L216,8L204,13L192,6L180,11L168,5L156,12L144,7L132,13L120,6L108,11L96,5L84,12L72,8L60,13L48,6L36,11L24,5L12,12L0,7Z'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 600' preserveAspectRatio='none'%3E%3Cpath fill='%23261c15' d='M0,0L7,5L12,17L6,29L13,41L7,53L12,65L6,77L13,89L7,101L12,113L6,125L13,137L7,149L12,161L6,173L13,185L7,197L12,209L6,221L13,233L7,245L12,257L6,269L13,281L7,293L12,305L6,317L13,329L7,341L12,353L6,365L13,377L7,389L12,401L6,413L13,425L7,437L12,449L6,461L13,473L7,485L12,497L6,509L13,521L7,533L12,545L6,557L13,569L7,581L12,593L6,600L0,600Z'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 600' preserveAspectRatio='none'%3E%3Cpath fill='%23261c15' d='M14,0L7,5L2,17L8,29L1,41L7,53L2,65L8,77L1,89L7,101L2,113L8,125L1,137L7,149L2,161L8,173L1,185L7,197L2,209L8,221L1,233L7,245L2,257L8,269L1,281L7,293L2,305L8,317L1,329L7,341L2,353L8,365L1,377L7,389L2,401L8,413L1,425L7,437L2,449L8,461L1,473L7,485L2,497L8,509L1,521L7,533L2,545L8,557L1,569L7,581L2,593L8,600L14,600Z'/%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='0.16'/%3E%3C/svg%3E"),
+                radial-gradient(ellipse 42% 26% at 14% 64%, rgba(124, 84, 40, 0.17) 0%, rgba(124, 84, 40, 0.06) 55%, transparent 78%),
+                radial-gradient(ellipse 34% 22% at 87% 26%, rgba(110, 72, 32, 0.14) 0%, transparent 72%),
+                radial-gradient(ellipse 26% 16% at 74% 92%, rgba(96, 62, 28, 0.13) 0%, transparent 75%),
+                radial-gradient(circle at 50% 30%, rgba(255, 250, 235, 0.55) 0%, rgba(218, 190, 138, 0.35) 65%, rgba(112, 74, 34, 0.65) 100%),
+                repeating-linear-gradient(45deg, rgba(139, 98, 52, 0.03) 0px, rgba(139, 98, 52, 0.03) 2px, transparent 2px, transparent 6px);
+            background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+            background-position: top left, bottom left, top left, top right, 0 0, center, center, center, center, center;
+            background-size: 100% 18px, 100% 18px, 14px 100%, 14px 100%, 240px 240px, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+            background-blend-mode: normal, normal, normal, normal, multiply, multiply, multiply, multiply, normal, normal;
+        }
+
+        /* Ajustes responsive del manuscrito */
+        @media (max-width: 480px) {
+            .hero-section {
+                padding: 36px 16px 32px;
+            }
+        }
+
+        /* =========================================
+           ESCRITORIO: el manuscrito aprovecha el ancho
+           ========================================= */
+        @media (min-width: 640px) {
+            .app-container {
+                max-width: 760px;
+            }
+            .hero-section {
+                min-height: 470px;
+                padding: 64px 36px 58px;
+            }
+            .hero-title {
+                font-size: 2.15rem;
+            }
+            .hero-subtitle {
+                font-size: 1.3rem;
+            }
+            .parchment-body {
+                padding: 34px 32px 46px;
+            }
+            .parchment-body h2 {
+                font-size: 1.65rem;
+            }
+            .parchment-body h3 {
+                font-size: 1.45rem;
+            }
+            #booksContainer h4 {
+                font-size: 13.5px;
+            }
+            #booksContainer p {
+                font-size: 12px;
+            }
+            #booksContainer span {
+                font-size: 11px;
+            }
+            .parchment-body .btn-book {
+                font-size: 11.5px;
+                padding: 7px 6px;
+            }
+            .category-frame > div:first-child {
+                width: 104px;
+                height: 104px;
+            }
+            .category-frame svg {
+                width: 100%;
+                height: 100%;
+            }
+            .category-frame h4 {
+                font-size: 1.15rem;
+            }
+            .category-frame p {
+                font-size: 0.95rem;
+            }
+            .corner-bottom {
+                width: 68px;
+                height: 68px;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .app-container {
+                max-width: 980px;
+            }
+            .hero-section {
+                min-height: 540px;
+                padding: 76px 48px 68px;
+            }
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            .parchment-body {
+                padding: 40px 44px 54px;
+            }
+            .parchment-body .max-w-2xl {
+                max-width: 860px;
+            }
+            .parchment-body .max-w-xl {
+                max-width: 760px;
+            }
+            .parchment-body .max-w-3xl {
+                max-width: 900px;
+            }
+            .corner-bottom {
+                width: 76px;
+                height: 76px;
+            }
+        }
+
+        /* =========================================
+           ANIMACIONES DE INTERACCIÓN
+           ========================================= */
+
+        /* --- Entrada de modales: escala + fundido --- */
+        .modal-panel {
+            animation: modalIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .modal-panel.is-closing {
+            animation: modalOut 0.2s ease-in both;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(24px) scale(0.94); }
+            60%  { opacity: 1; }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes modalOut {
+            from { opacity: 1; transform: translateY(0) scale(1); }
+            to   { opacity: 0; transform: translateY(14px) scale(0.96); }
+        }
+        /* Fondo de modal con fundido propio */
+        .modal-backdrop { animation: backdropIn 0.25s ease both; }
+        .modal-backdrop.is-closing { animation: backdropOut 0.2s ease-in both; }
+        @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
+
+        /* --- Botones: brillo que recorre al pasar el cursor --- */
+        .btn-medieval, .btn-auth, .btn-return, .whatsapp-footer-link, .policy-tab {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-medieval::after, .btn-auth::after, .btn-return::after,
+        .whatsapp-footer-link::after, .policy-tab::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -120%;
+            width: 60%; height: 100%;
+            background: linear-gradient(105deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                transparent 100%);
+            transform: skewX(-22deg);
+            transition: left 0.55s ease;
+            pointer-events: none;
+        }
+        .btn-medieval:hover::after, .btn-auth:hover::after, .btn-return:hover::after,
+        .whatsapp-footer-link:hover::after, .policy-tab:hover::after {
+            left: 130%;
+        }
+
+        /* --- Botones: efecto de pulsación al hacer clic --- */
+        .btn-medieval:active, .btn-auth:active, .btn-return:active,
+        .policy-tab:active, .btn-book:active, .role-option:active,
+        .user-chip:active, .auth-tab:active {
+            transform: translateY(1px) scale(0.965);
+            transition: transform 0.06s ease;
+        }
+        .whatsapp-float:active { transform: scale(0.92); }
+
+        /* --- Tarjetas de libro: entrada escalonada --- */
+        #booksContainer article {
+            opacity: 0;
+            transform: translateY(22px);
+            animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #booksContainer article:nth-child(1) { animation-delay: 0.05s; }
+        #booksContainer article:nth-child(2) { animation-delay: 0.13s; }
+        #booksContainer article:nth-child(3) { animation-delay: 0.21s; }
+        #booksContainer article:nth-child(4) { animation-delay: 0.29s; }
+        @keyframes cardIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Tarjetas de categoría: entrada escalonada --- */
+        .category-frame {
+            opacity: 0;
+            transform: translateY(18px);
+            animation: cardIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #categoriesGrid .category-frame:nth-child(1) { animation-delay: 0.08s; }
+        #categoriesGrid .category-frame:nth-child(2) { animation-delay: 0.18s; }
+        #categoriesGrid .category-frame:nth-child(3) { animation-delay: 0.28s; }
+        #categoriesGrid .category-frame:nth-child(4) { animation-delay: 0.38s; }
+
+        /* --- Clic en tarjeta: pulso de confirmación --- */
+        .pulse-click {
+            animation: pulseClick 0.4s ease;
+        }
+        @keyframes pulseClick {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(0.97); box-shadow: 0 0 0 6px rgba(212, 163, 56, 0.45); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- Errores: temblor --- */
+        .shake { animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+        @keyframes shake {
+            10%, 90% { transform: translateX(-2px); }
+            20%, 80% { transform: translateX(4px); }
+            30%, 50%, 70% { transform: translateX(-7px); }
+            40%, 60% { transform: translateX(7px); }
+        }
+
+        /* --- Sello estampado en confirmaciones --- */
+        .stamp-in { animation: stampIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+        @keyframes stampIn {
+            0%   { opacity: 0; transform: scale(1.7) rotate(-14deg); }
+            55%  { opacity: 1; transform: scale(0.94) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* --- Aparición suave de mensajes --- */
+        .fade-up { animation: fadeUp 0.35s ease both; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Elementos del héroe: entrada al cargar --- */
+        .hero-title, .hero-subtitle, .hero-buttons > * {
+            opacity: 0;
+            animation: heroIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .hero-title { animation-delay: 0.1s; }
+        .hero-subtitle { animation-delay: 0.32s; }
+        .hero-buttons > *:nth-child(1) { animation-delay: 0.5s; }
+        .hero-buttons > *:nth-child(2) { animation-delay: 0.62s; }
+        @keyframes heroIn {
+            from { opacity: 0; transform: translateY(26px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Pestañas de login: deslizamiento del resaltado --- */
+        .auth-tab { transition: all 0.25s ease; }
+
+        /* --- Chip de usuario: entrada --- */
+        .user-chip { animation: fadeUp 0.4s ease both; }
+
+        /* --- Tarjetas de préstamo: entrada escalonada --- */
+        .loan-card { animation: fadeUp 0.4s ease both; }
+        .loan-card:nth-child(1) { animation-delay: 0.03s; }
+        .loan-card:nth-child(2) { animation-delay: 0.10s; }
+        .loan-card:nth-child(3) { animation-delay: 0.17s; }
+        .loan-card:nth-child(4) { animation-delay: 0.24s; }
+
+        /* --- Título del héroe: sutil flotación continua --- */
+        .drop-cap { display: inline-block; animation: capFloat 5s ease-in-out infinite; }
+        @keyframes capFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50%      { transform: translateY(-4px) rotate(-2deg); }
+        }
+
+        /* --- Indicador de carga (puntos) --- */
+        .loading-dots::after {
+            content: '';
+            animation: dots 1.2s steps(4, end) infinite;
+        }
+        @keyframes dots {
+            0%   { content: ''; }
+            25%  { content: '.'; }
+            50%  { content: '..'; }
+            75%  { content: '...'; }
+            100% { content: ''; }
+        }
+
+        /* --- Foco visible accesible en todos los elementos interactivos --- */
+        button:focus-visible, a:focus-visible, input:focus-visible,
+        select:focus-visible, [role="button"]:focus-visible {
+            outline: 3px solid #d4a338;
+            outline-offset: 2px;
+        }
+
+        /* --- Respeta la preferencia de movimiento reducido --- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            #booksContainer article, .category-frame,
+            .hero-title, .hero-subtitle, .hero-buttons > * {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Contenedor Principal (Manuscrito / Dispositivo) -->
+    <div class="app-container">
+
+        <!-- =========================================================
+             BARRA DE SESIÓN: INICIAR SESIÓN / USUARIO CONECTADO
+             ========================================================= -->
+        <div class="session-bar" id="sessionBar">
+            <!-- Sin sesión: botones de acceso -->
+            <div id="guestActions" class="flex gap-2">
+                <button class="btn-auth btn-auth-ghost" onclick="openAuthModal('registro')">Crear cuenta</button>
+                <button class="btn-auth" onclick="openAuthModal('login')">Iniciar sesión</button>
+            </div>
+            <!-- Con sesión: chip del usuario -->
+            <button id="userChip" class="user-chip hidden" onclick="openUserZone()" title="Ver mi zona de usuario">
+                <span class="user-avatar" id="userAvatar">?</span>
+                <span class="user-chip-name" id="userChipName">Usuario</span>
+                <span class="rol-tag" id="userRolTag">Estudiante</span>
+            </button>
+        </div>
+
+        <!-- =========================================================
+             1. HERO / PORTADA SUPERIOR: BIBLIOTECA GÓTICA MEDIEVAL
+             ========================================================= -->
+        <header class="hero-section">
+            
+            <!-- Fondo Ilustrado SVG de Abadía / Biblioteca Gótica Luminosa -->
+            <div class="absolute inset-0 z-0 pointer-events-none">
+                <svg viewBox="0 0 900 450" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+                    <defs>
+                        <!-- Gradiente de luz cálida celestial entrando por los vitrales -->
+                        <radialGradient id="abbeyLight" cx="55%" cy="35%" r="75%">
+                            <stop offset="0%" stop-color="#fff6d8" />
+                            <stop offset="35%" stop-color="#ecd4a4" />
+                            <stop offset="72%" stop-color="#a8845a" />
+                            <stop offset="100%" stop-color="#4a3620" />
+                        </radialGradient>
+                        <!-- Gradiente de piedra gótica -->
+                        <linearGradient id="stoneWall" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#7c664c" />
+                            <stop offset="100%" stop-color="#3e2d1c" />
+                        </linearGradient>
+                        <!-- Gradiente de estanterías de madera -->
+                        <linearGradient id="woodShelf" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#382110" />
+                            <stop offset="100%" stop-color="#694222" />
+                        </linearGradient>
+                        <!-- Luz del vitral -->
+                        <radialGradient id="glassGlow" cx="50%" cy="40%" r="70%">
+                            <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.95" />
+                            <stop offset="100%" stop-color="#f2cb6b" stop-opacity="0.35" />
+                        </radialGradient>
+                        <!-- Resplandor de vela -->
+                        <radialGradient id="candleGlow">
+                            <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.95" />
+                            <stop offset="100%" stop-color="#ffd36a" stop-opacity="0" />
+                        </radialGradient>
+                        <!-- Resplandor cálido que emana de los vitrales -->
+                        <radialGradient id="windowBloom" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff3cf" stop-opacity="0.85" />
+                            <stop offset="55%" stop-color="#ffe9a8" stop-opacity="0.35" />
+                            <stop offset="100%" stop-color="#ffd36a" stop-opacity="0" />
+                        </radialGradient>
+                        <!-- Filtros de profundidad fotográfica -->
+                        <filter id="rayBlur" x="-30%" y="-30%" width="160%" height="160%">
+                            <feGaussianBlur stdDeviation="7" />
+                        </filter>
+                        <filter id="farBlur" x="-10%" y="-10%" width="120%" height="120%">
+                            <feGaussianBlur stdDeviation="2.2" />
+                        </filter>
+                        <filter id="softBlur" x="-10%" y="-10%" width="120%" height="120%">
+                            <feGaussianBlur stdDeviation="1.1" />
+                        </filter>
+                        <filter id="bloomGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="14" />
+                        </filter>
+                    </defs>
+
+                    <!-- Suelo de piedra cálida -->
+                    <rect width="900" height="450" fill="url(#abbeyLight)" />
+                    <rect x="0" y="360" width="900" height="90" fill="#6b4c2c" opacity="0.55" />
+                    <g stroke="#4a331c" stroke-width="2" opacity="0.5">
+                        <path d="M0,385 H900 M0,415 H900 M120,360 L90,450 M300,360 L290,450 M480,360 L490,450 M660,360 L680,450 M820,360 L850,450" />
+                    </g>
+
+                    <!-- ===== BÓVEDAS Y ARCOS OJIVALES GÓTICOS ===== -->
+                    <g fill="none" stroke="url(#stoneWall)">
+                        <path d="M-20,450 L-20,150 Q220,-60 450,70 Q680,-60 920,150 L920,450" stroke-width="26" />
+                        <path d="M60,0 Q260,120 450,70 Q640,120 840,0" stroke-width="9" opacity="0.8" />
+                        <path d="M200,0 Q340,95 450,70" stroke-width="6" opacity="0.6" />
+                        <path d="M700,0 Q560,95 450,70" stroke-width="6" opacity="0.6" />
+                        <path d="M240,-10 L240,430" stroke-width="16" opacity="0.9" />
+                        <path d="M660,-10 L660,430" stroke-width="16" opacity="0.9" />
+                        <path d="M450,60 L450,140" stroke-width="7" opacity="0.7" />
+                    </g>
+                    <!-- Rosetón central en la bóveda -->
+                    <g opacity="0.75">
+                        <circle cx="450" cy="58" r="30" fill="none" stroke="#5e462d" stroke-width="5" />
+                        <circle cx="450" cy="58" r="14" fill="#8f1d1d" stroke="#d4a338" stroke-width="3" />
+                        <path d="M450,28 L450,88 M420,58 L480,58 M429,37 L471,79 M471,37 L429,79" stroke="#5e462d" stroke-width="3" />
+                    </g>
+
+                    <!-- ===== VITRALES GÓTICOS COLOREADOS (Derecha) ===== -->
+                    <g>
+                        <!-- Ventanal 1 -->
+                        <path d="M676,375 L676,120 Q722,42 768,120 L768,375 Z" fill="#f7ebd2" stroke="#3f2d1a" stroke-width="7" />
+                        <path d="M684,132 L760,132 L760,190 L684,190 Z" fill="#b8452e" opacity="0.8" />
+                        <path d="M684,196 L760,196 L760,254 L684,254 Z" fill="#2e5e8f" opacity="0.75" />
+                        <path d="M684,260 L760,260 L760,318 L684,318 Z" fill="#c99a31" opacity="0.75" />
+                        <path d="M684,324 L760,324 L760,368 L684,368 Z" fill="#4a7a4e" opacity="0.7" />
+                        <path d="M722,60 L722,375 M684,193 L760,193 M684,257 L760,257 M684,321 L760,321" stroke="#3f2d1a" stroke-width="4" fill="none" />
+                        <circle cx="722" cy="112" r="24" fill="#8f1d1d" stroke="#3f2d1a" stroke-width="4" />
+                        <circle cx="722" cy="112" r="10" fill="#f2cb6b" />
+                        <!-- Ventanal 2 -->
+                        <path d="M796,375 L796,150 Q836,84 876,150 L876,375 Z" fill="#f7ebd2" stroke="#3f2d1a" stroke-width="7" />
+                        <path d="M803,162 L869,162 L869,224 L803,224 Z" fill="#c99a31" opacity="0.75" />
+                        <path d="M803,230 L869,230 L869,292 L803,292 Z" fill="#b8452e" opacity="0.8" />
+                        <path d="M803,298 L869,298 L869,368 L803,368 Z" fill="#2e5e8f" opacity="0.75" />
+                        <path d="M836,96 L836,375 M803,227 L869,227 M803,295 L869,295" stroke="#3f2d1a" stroke-width="4" fill="none" />
+                    </g>
+
+                    <!-- Rayos de luz diagonal desde los vitrales (difuminados y volumétricos) -->
+                    <g filter="url(#rayBlur)">
+                        <polygon points="740,60 900,150 520,450 250,450" fill="#fff9e6" opacity="0.3" />
+                        <polygon points="830,110 900,270 660,450 440,450" fill="#fff4d1" opacity="0.22" />
+                        <polygon points="700,90 790,140 420,450 300,450" fill="url(#glassGlow)" opacity="0.25" />
+                    </g>
+                    <!-- Resplandor cálido saliendo de cada vitral -->
+                    <ellipse cx="722" cy="150" rx="95" ry="130" fill="url(#windowBloom)" filter="url(#bloomGlow)" opacity="0.5" />
+                    <ellipse cx="836" cy="185" rx="75" ry="110" fill="url(#windowBloom)" filter="url(#bloomGlow)" opacity="0.38" />
+                    <!-- Sombra proyectada del suelo bajo la luz de las ventanas -->
+                    <ellipse cx="620" cy="440" rx="240" ry="34" fill="#fff2cf" opacity="0.22" filter="url(#rayBlur)" />
+
+                    <!-- ===== ESTANTERÍAS DE LIBROS (Izquierda, llenas de colores) ===== -->
+                    <g>
+                        <polygon points="24,95 244,168 244,412 24,446" fill="url(#woodShelf)" stroke="#241206" stroke-width="4" />
+                        <!-- Baldas -->
+                        <path d="M24,158 L244,222 M24,226 L244,282 M24,294 L244,338 M24,362 L244,398" stroke="#1f1006" stroke-width="6" />
+                        <!-- Lomos de libros fila 1 -->
+                        <g stroke="#1f1006" stroke-width="1.5">
+                            <path d="M40,112 L40,155 M52,116 L52,158 M63,119 L63,161 M75,123 L75,164 M86,126 L86,167 M98,130 L98,170 M110,133 L110,173 M121,136 L121,176 M133,140 L133,179 M145,143 L145,182 M156,146 L156,185 M168,150 L168,188 M180,153 L180,191 M191,156 L191,194 M203,160 L203,197 M215,163 L215,200 M227,167 L227,203" stroke-width="11" stroke="#8c3b2b" />
+                            <path d="M46,114 L46,156 M70,121 L70,163 M92,128 L92,169 M116,135 L116,175 M139,142 L139,181 M162,148 L162,187 M186,155 L186,193 M209,162 L209,199" stroke-width="6" stroke="#2e5e8f" />
+                        </g>
+                        <!-- Lomos de libros fila 2 -->
+                        <g stroke="#1f1006" stroke-width="1.5">
+                            <path d="M40,180 L40,223 M51,183 L51,226 M62,186 L62,229 M73,189 L73,232 M84,192 L84,235 M95,195 L95,238 M106,198 L106,241 M117,201 L117,244 M128,204 L128,247 M139,207 L139,250 M150,210 L150,253 M161,213 L161,256 M172,216 L172,259 M183,219 L183,262 M194,222 L194,265 M205,225 L205,268 M216,228 L216,271 M227,231 L227,274" stroke-width="11" stroke="#4a6741" />
+                            <path d="M45,181 L45,224 M68,188 L68,231 M90,195 L90,238 M112,202 L112,245 M134,209 L134,252 M156,216 L156,259 M178,223 L178,266 M200,230 L200,273 M222,237 L222,277" stroke-width="6" stroke="#a67c2e" />
+                        </g>
+                        <!-- Lomos de libros fila 3 -->
+                        <g stroke="#1f1006" stroke-width="1.5">
+                            <path d="M40,248 L40,291 M51,251 L51,294 M62,254 L62,297 M73,257 L73,300 M84,260 L84,303 M95,263 L95,306 M106,266 L106,309 M117,269 L117,312 M128,272 L128,315 M139,275 L139,318 M150,278 L150,321 M161,281 L161,324 M172,284 L172,327 M183,287 L183,330 M194,290 L194,333 M205,293 L205,336 M216,296 L216,339 M227,299 L227,342" stroke-width="11" stroke="#6b4c7a" />
+                            <path d="M45,249 L45,292 M68,256 L68,299 M90,263 L90,306 M112,270 L112,313 M134,277 L134,320 M156,284 L156,327 M178,291 L178,334 M200,298 L200,341" stroke-width="6" stroke="#8f4a2e" />
+                        </g>
+                        <!-- Lomos de libros fila 4 (inferior) -->
+                        <g stroke="#1f1006" stroke-width="1.5">
+                            <path d="M40,316 L40,359 M52,319 L52,362 M64,322 L64,365 M76,325 L76,368 M88,328 L88,371 M100,331 L100,374 M112,334 L112,377 M124,337 L124,380 M136,340 L136,383 M148,343 L148,386 M160,346 L160,389 M172,349 L172,392 M184,352 L184,395 M196,355 L196,398 M208,358 L208,401 M220,361 L220,404" stroke-width="11" stroke="#2e4a6b" />
+                            <path d="M46,317 L46,360 M70,324 L70,367 M94,331 L94,374 M118,338 L118,381 M142,345 L142,388 M166,352 L166,395 M190,359 L190,402 M214,366 L214,405" stroke-width="6" stroke="#b8452e" />
+                        </g>
+                    </g>
+
+                    <!-- ===== ESTANTERÍA DERECHA (tras los vitrales, tenue y lejana) ===== -->
+                    <g opacity="0.55" filter="url(#softBlur)">
+                        <polygon points="636,250 664,258 664,420 636,428" fill="url(#woodShelf)" stroke="#241206" stroke-width="3" />
+                        <path d="M636,300 L664,308 M636,352 L664,358" stroke="#1f1006" stroke-width="4" />
+                        <path d="M643,266 L643,298 M651,268 L651,300 M659,270 L659,302 M643,316 L643,350 M651,318 L651,352 M659,320 L659,354" stroke-width="7" stroke="#6b3a2a" />
+                    </g>
+
+                    <!-- ===== PUPITRES DE SCRIPTORIUM CON MONJES LEYENDO ===== -->
+                    <!-- Monje izquierdo -->
+                    <g>
+                        <polygon points="56,404 236,388 258,450 34,450" fill="#52331b" stroke="#2a1709" stroke-width="3" />
+                        <!-- Libro abierto -->
+                        <path d="M120,398 Q150,388 180,397 L177,414 Q150,406 123,415 Z" fill="#f2e6c8" stroke="#3a2a15" stroke-width="2" />
+                        <line x1="150" y1="392" x2="150" y2="411" stroke="#3a2a15" stroke-width="2" />
+                        <!-- Monje de túnica marrón leyendo -->
+                        <path d="M78,450 C74,414 86,392 110,388 C134,384 150,398 152,424 L154,450 Z" fill="#4a3018" stroke="#2a170a" stroke-width="2.5" />
+                        <circle cx="118" cy="380" r="17" fill="#5c3d24" stroke="#2a170a" stroke-width="2.5" />
+                        <ellipse cx="126" cy="383" rx="8" ry="9" fill="#c9a075" />
+                        <path d="M140,414 L168,404" stroke="#4a3018" stroke-width="11" stroke-linecap="round" />
+                    </g>
+                    <!-- Monje derecho -->
+                    <g>
+                        <polygon points="652,392 838,406 862,450 632,450" fill="#52331b" stroke="#2a1709" stroke-width="3" />
+                        <path d="M716,404 Q748,396 780,406 L777,423 Q748,414 719,424 Z" fill="#f2e6c8" stroke="#3a2a15" stroke-width="2" />
+                        <line x1="748" y1="400" x2="748" y2="419" stroke="#3a2a15" stroke-width="2" />
+                        <path d="M822,450 C826,416 814,394 790,391 C766,388 752,402 750,428 L748,450 Z" fill="#4a3018" stroke="#2a170a" stroke-width="2.5" />
+                        <circle cx="782" cy="383" r="17" fill="#5c3d24" stroke="#2a170a" stroke-width="2.5" />
+                        <ellipse cx="774" cy="386" rx="8" ry="9" fill="#c9a075" />
+                        <path d="M760,417 L732,408" stroke="#4a3018" stroke-width="11" stroke-linecap="round" />
+                    </g>
+                    <!-- Mesas centrales lejanas con monjes (desenfoque de profundidad) -->
+                    <g opacity="0.8" filter="url(#farBlur)">
+                        <rect x="330" y="384" width="96" height="34" fill="#52331b" stroke="#2a1709" stroke-width="2" />
+                        <path d="M352,418 C350,398 358,386 374,384 C390,382 400,392 401,408 L402,418 Z" fill="#4a3018" />
+                        <circle cx="377" cy="378" r="11" fill="#5c3d24" />
+                        <rect x="486" y="384" width="96" height="34" fill="#52331b" stroke="#2a1709" stroke-width="2" />
+                        <path d="M508,418 C506,398 514,386 530,384 C546,382 556,392 557,408 L558,418 Z" fill="#4a3018" />
+                        <circle cx="533" cy="378" r="11" fill="#5c3d24" />
+                    </g>
+
+                    <!-- ===== VELAS CON RESPLANDOR ===== -->
+                    <g>
+                        <circle cx="252" cy="380" r="34" fill="url(#candleGlow)" />
+                        <rect x="248" y="374" width="7" height="24" fill="#efe0bd" stroke="#8a6a3a" stroke-width="1" />
+                        <path d="M251.5,364 C255,369 255,373 251.5,375 C248,373 248,369 251.5,364 Z" fill="#ffd36a" />
+                        <circle cx="646" cy="386" r="30" fill="url(#candleGlow)" />
+                        <rect x="642" y="380" width="7" height="24" fill="#efe0bd" stroke="#8a6a3a" stroke-width="1" />
+                        <path d="M645.5,370 C649,375 649,379 645.5,381 C642,379 642,375 645.5,370 Z" fill="#ffd36a" />
+                        <circle cx="466" cy="372" r="26" fill="url(#candleGlow)" />
+                        <rect x="462" y="366" width="6" height="22" fill="#efe0bd" stroke="#8a6a3a" stroke-width="1" />
+                        <path d="M465,357 C468,361 468,365 465,367 C462,365 462,361 465,357 Z" fill="#ffd36a" />
+                    </g>
+
+                    <!-- Viñeta cálida para legibilidad del texto -->
+                    <rect width="900" height="450" fill="url(#abbeyLight)" opacity="0.10" />
+                    <rect width="900" height="450" fill="#241408" opacity="0.10" />
+
+                    <!-- Grano pictórico (textura de pintura al óleo) -->
+                    <filter id="painterly" x="0" y="0" width="100%" height="100%">
+                        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="noise"/>
+                        <feColorMatrix in="noise" type="saturate" values="0" result="grayNoise"/>
+                        <feComponentTransfer in="grayNoise" result="softNoise">
+                            <feFuncA type="linear" slope="0.16"/>
+                        </feComponentTransfer>
+                        <feBlend in="SourceGraphic" in2="softNoise" mode="overlay"/>
+                    </filter>
+                    <rect width="900" height="450" filter="url(#painterly)" fill="transparent" opacity="0.7"/>
+
+                    <!-- Partículas de polvo flotando en los rayos de luz -->
+                    <g fill="#fff3d0">
+                        <circle cx="330" cy="150" r="2" opacity="0.7"/>
+                        <circle cx="410" cy="220" r="1.5" opacity="0.55"/>
+                        <circle cx="520" cy="130" r="2.2" opacity="0.65"/>
+                        <circle cx="590" cy="260" r="1.6" opacity="0.5"/>
+                        <circle cx="660" cy="180" r="2" opacity="0.6"/>
+                        <circle cx="720" cy="300" r="1.4" opacity="0.5"/>
+                        <circle cx="470" cy="320" r="1.8" opacity="0.55"/>
+                        <circle cx="380" cy="290" r="1.3" opacity="0.45"/>
+                        <circle cx="550" cy="350" r="1.7" opacity="0.5"/>
+                        <circle cx="640" cy="90" r="1.5" opacity="0.6"/>
+                        <circle cx="300" cy="240" r="1.4" opacity="0.5"/>
+                        <circle cx="770" cy="220" r="1.8" opacity="0.55"/>
+                    </g>
+
+                    <!-- Viñeta oscura en bordes para profundidad de pintura -->
+                    <rect width="900" height="450" fill="none" stroke="#1a0f06" stroke-width="70" opacity="0.35"/>
+                </svg>
+            </div>
+
+            <!-- Contenido Central del Hero -->
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    <span class="drop-cap">T</span>U UNIVERSO DE<br>
+                    CONOCIMIENTO, AHORA DIGITAL.
+                </h1>
+
+                <p class="hero-subtitle">
+                    Gestiona tu biblioteca en segundos.
+                </p>
+
+                <!-- Botones de Acción Medievales -->
+                <div class="hero-buttons">
+                    <button onclick="scrollToCatalog()" class="btn-medieval btn-gold">
+                        <span>Ver Catálogo</span>
+                    </button>
+                    <button onclick="openReserveModal()" class="btn-medieval btn-slate">
+                        <span>Reserva tu libro</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             2. CUERPO PRINCIPAL SOBRE PERGAMINO ENVEJECIDO
+             ========================================================= -->
+        <main class="parchment-body">
+
+            <!-- Ornamentos Medievales en Esquinas (Filigrana Dorada) -->
+            <div class="flex justify-between items-start pointer-events-none -mt-3 mb-2 opacity-90">
+                <!-- Esquina Superior Izquierda -->
+                <svg class="w-14 h-14 sm:w-20 sm:h-20" viewBox="0 0 100 100" fill="none">
+                    <path d="M6,94 L6,20 Q6,6 20,6 L94,6" stroke="#8a6a2a" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M14,86 L14,26 Q14,14 26,14 L86,14" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M14,52 Q36,52 36,30 Q36,16 56,16" stroke="#b8893d" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M20,44 C30,44 34,36 30,28 M44,20 C44,30 52,34 60,30" stroke="#8a6a2a" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M60,14 Q74,14 74,28 M14,60 Q14,74 28,74" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="26" cy="26" r="7" fill="#8f1d1d" stroke="#d4a338" stroke-width="2.5"/>
+                    <circle cx="26" cy="26" r="2.5" fill="#f2cb6b"/>
+                    <path d="M26,33 C26,48 16,54 16,70 M33,26 C48,26 54,36 70,36" stroke="#b8893d" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M74,36 C82,40 84,50 80,58 M36,74 C40,82 50,84 58,80" stroke="#8a6a2a" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="80" cy="60" r="3" fill="#d4a338"/>
+                    <circle cx="60" cy="80" r="3" fill="#d4a338"/>
+                </svg>
+
+                <!-- Esquina Superior Derecha -->
+                <svg class="w-14 h-14 sm:w-20 sm:h-20 transform scale-x-[-1]" viewBox="0 0 100 100" fill="none">
+                    <path d="M6,94 L6,20 Q6,6 20,6 L94,6" stroke="#8a6a2a" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M14,86 L14,26 Q14,14 26,14 L86,14" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M14,52 Q36,52 36,30 Q36,16 56,16" stroke="#b8893d" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M20,44 C30,44 34,36 30,28 M44,20 C44,30 52,34 60,30" stroke="#8a6a2a" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M60,14 Q74,14 74,28 M14,60 Q14,74 28,74" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="26" cy="26" r="7" fill="#8f1d1d" stroke="#d4a338" stroke-width="2.5"/>
+                    <circle cx="26" cy="26" r="2.5" fill="#f2cb6b"/>
+                    <path d="M26,33 C26,48 16,54 16,70 M33,26 C48,26 54,36 70,36" stroke="#b8893d" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M74,36 C82,40 84,50 80,58 M36,74 C40,82 50,84 58,80" stroke="#8a6a2a" stroke-width="1.6" stroke-linecap="round"/>
+                    <circle cx="80" cy="60" r="3" fill="#d4a338"/>
+                    <circle cx="60" cy="80" r="3" fill="#d4a338"/>
+                </svg>
+            </div>
+
+            <!-- ---------------------------------------------------------
+                 SECCIÓN BÚSQUEDA: "TU LIBRO FAVORITO AQUÍ"
+                 --------------------------------------------------------- -->
+            <section class="text-center max-w-2xl mx-auto -mt-6 sm:-mt-10">
+                <h2 class="font-cinzel font-extrabold text-xl text-[#2b1d12] tracking-wide">
+                    <span class="drop-cap">T</span>U LIBRO FAVORITO AQUÍ
+                </h2>
+
+                <!-- Barra de Búsqueda con Estética de Pergamino Enrollado -->
+                <div class="mt-4 flex items-stretch justify-center max-w-xl mx-auto">
+                    <!-- Rodillo Izquierdo -->
+                    <div class="scroll-roller-left"></div>
+
+                    <!-- Cuerpo Central del Pergamino de Búsqueda -->
+                    <div class="scroll-search-container flex-1 flex items-center px-3 sm:px-4 py-2.5">
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="¿Qué estás buscando? Título, autor o categoría..." 
+                            class="w-full bg-transparent text-[#241306] placeholder-[#6b4c2d] font-semibold text-base sm:text-lg focus:outline-none pr-2"
+                        />
+                        <!-- Botón limpiar búsqueda (oculto por defecto) -->
+                        <button id="clearSearchBtn" onclick="clearSearch()" title="Limpiar búsqueda" class="hidden text-[#8f1d1d] hover:text-[#590d0d] font-bold px-2 py-1 text-sm cursor-pointer">
+                            ✕
+                        </button>
+                        <!-- Icono Pluma + Lupa -->
+                        <div class="flex items-center text-[#3d2510] pl-2 border-l border-[#8c6638]/40" title="Buscar en los archivos">
+                            <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none">
+                                <!-- Pluma de ave -->
+                                <path d="M28 4C22 6 15 13 12 22L10 28L13 26C19 23 26 16 28 4Z" fill="#e6cfa3" stroke="#3d2510" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M10 28L25 8" stroke="#3d2510" stroke-width="1.5" stroke-linecap="round"/>
+                                <!-- Lupa superpuesta -->
+                                <circle cx="22" cy="22" r="5.5" fill="#f7eedc" stroke="#3d2510" stroke-width="2"/>
+                                <line x1="26" y1="26" x2="31" y2="31" stroke="#3d2510" stroke-width="2.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Rodillo Derecho -->
+                    <div class="scroll-roller-right"></div>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------------
+                 SECCIÓN CARRUSEL: "Destacados / Novedades"
+                 --------------------------------------------------------- -->
+            <section id="catalogSection" class="mt-9">
+                <div class="flex flex-col items-center justify-center mb-5">
+                    <h3 class="font-cinzel font-bold text-xl text-[#2b1d12] tracking-wide text-center">
+                        <span class="drop-cap">D</span>estacados / <span class="text-[#8b2626]">N</span>ovedades
+                    </h3>
+                    <span id="filterBadge" class="hidden mt-2 text-xs font-cinzel font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#8f1d1d] text-[#f7ebd2] shadow">
+                        Mostrando filtro activo
+                    </span>
+                </div>
+
+                <!-- Fila de Libros con Flechas de Hierro Ornamentadas -->
+                <div class="flex items-center">
+                    <!-- Flecha Izquierda (hierro) -->
+                    <button 
+                        onclick="scrollCarousel(-1)" 
+                        aria-label="Anterior"
+                        class="hidden sm:flex items-center justify-center w-8 h-16 -ml-1 mr-1 cursor-pointer flex-shrink-0 z-10 transition-transform hover:scale-110">
+                        <svg viewBox="0 0 32 64" class="w-7 h-14 drop-shadow-md">
+                            <path d="M27,5 L7,32 L27,59 L21,32 Z" fill="#3a3f45" stroke="#9aa2aa" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M24,15 L15,32 L24,49" fill="none" stroke="#c7ccd1" stroke-width="1" opacity="0.55"/>
+                        </svg>
+                    </button>
+
+                    <!-- Cuadrícula de libros: 2 columnas en móvil, 4 en PC (como la referencia) -->
+                    <div id="booksContainer" class="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 py-2 px-1">
+                        <!-- Los libros se renderizan dinámicamente con JavaScript -->
+                    </div>
+
+                    <!-- Flecha Derecha (hierro) -->
+                    <button 
+                        onclick="scrollCarousel(1)" 
+                        aria-label="Siguiente"
+                        class="hidden sm:flex items-center justify-center w-8 h-16 -mr-1 ml-1 cursor-pointer flex-shrink-0 z-10 transition-transform hover:scale-110">
+                        <svg viewBox="0 0 32 64" class="w-7 h-14 drop-shadow-md">
+                            <path d="M5,5 L25,32 L5,59 L11,32 Z" fill="#3a3f45" stroke="#9aa2aa" stroke-width="1.6" stroke-linejoin="round"/>
+                            <path d="M8,15 L17,32 L8,49" fill="none" stroke="#c7ccd1" stroke-width="1" opacity="0.55"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Mensaje cuando no hay coincidencias -->
+                <div id="noResultsMessage" class="hidden text-center py-8 px-4 bg-[#e8d5b0]/70 rounded-lg border border-[#8c6638] mt-2">
+                    <p class="font-cinzel font-bold text-lg text-[#4a2511]">Ningún manuscrito coincide con tu búsqueda</p>
+                    <p class="text-base text-[#5c3c1e] mt-1">Intenta buscar por otro título, autor o explora todas las categorías.</p>
+                    <button onclick="clearSearch()" class="mt-3 btn-medieval btn-gold font-cinzel text-xs font-bold px-4 py-2 rounded cursor-pointer">
+                        Mostrar todos los tomos
+                    </button>
+                </div>
+            </section>
+
+            <!-- ---------------------------------------------------------
+                 ESTANDARTE DESPLEGABLE: "SELECCIONAR CATEGORÍAS"
+                 --------------------------------------------------------- -->
+            <section class="mt-10">
+                <div class="relative flex items-center justify-center max-w-3xl mx-auto">
+                    <!-- Remache / Punta de lanza izquierda -->
+                    <div class="hidden sm:flex items-center -mr-2 z-10">
+                        <svg class="w-12 h-10 drop-shadow" viewBox="0 0 50 40">
+                            <polygon points="0,20 22,8 22,32" fill="#3d4347" stroke="#1c2024" stroke-width="2"/>
+                            <rect x="20" y="12" width="24" height="16" rx="2" fill="#525a61" stroke="#1c2024" stroke-width="2"/>
+                            <circle cx="28" cy="20" r="2.5" fill="#d4a338"/>
+                            <circle cx="38" cy="20" r="2.5" fill="#d4a338"/>
+                        </svg>
+                    </div>
+
+                    <!-- Barra Estandarte Interactiva -->
+                    <button 
+                        id="categoryBannerBtn"
+                        onclick="toggleCategories()"
+                        class="medieval-banner w-full py-3 px-6 rounded-md flex items-center justify-center gap-3 cursor-pointer group">
+                        <span class="font-cinzel font-bold text-lg sm:text-2xl tracking-wider text-[#f7e7c4] group-hover:text-[#ffd875] transition-colors">
+                            SELECCIONAR CATEGORÍAS
+                        </span>
+                        <svg id="bannerChevron" class="w-6 h-6 text-[#d4a338] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+
+                    <!-- Remache / Punta de lanza derecha -->
+                    <div class="hidden sm:flex items-center -ml-2 z-10">
+                        <svg class="w-12 h-10 drop-shadow transform scale-x-[-1]" viewBox="0 0 50 40">
+                            <polygon points="0,20 22,8 22,32" fill="#3d4347" stroke="#1c2024" stroke-width="2"/>
+                            <rect x="20" y="12" width="24" height="16" rx="2" fill="#525a61" stroke="#1c2024" stroke-width="2"/>
+                            <circle cx="28" cy="20" r="2.5" fill="#d4a338"/>
+                            <circle cx="38" cy="20" r="2.5" fill="#d4a338"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- ---------------------------------------------------------
+                     CUADRÍCULA DE 3 TARJETAS DE CATEGORÍAS
+                     --------------------------------------------------------- -->
+                <div id="categoriesGrid" class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-3 transition-all duration-300">
+                    <!-- Las categorias se cargan dinamicamente desde la base de datos (GET /categoria) -->
+                </div>
+            </section>
+
+            <!-- Ornamentos Inferiores y Pie de Pergamino -->
+            <footer class="mt-10 pt-4 border-t border-[#8c6638]/40 px-12 flex flex-col sm:flex-row items-center justify-between text-xs sm:text-sm text-[#5c4330] font-semibold gap-2">
+                <span class="font-cinzel">Scriptorium Digital &bull; Archivo General</span>
+                <span id="activeCategoryStatus" class="italic text-center">Mostrando colección completa (4 tomos destacados)</span>
+            </footer>
+
+            <!-- Enlaces de Políticas del Sitio -->
+            <div class="mt-3 px-16 flex flex-wrap justify-center gap-x-5 gap-y-1 text-[11px] font-cinzel font-bold tracking-wide">
+                <a href="#" class="policy-link" onclick="event.preventDefault(); openPolicy('privacidad')">Privacidad</a>
+                <a href="#" class="policy-link" onclick="event.preventDefault(); openPolicy('prestamos')">Préstamos</a>
+                <a href="#" class="policy-link" onclick="event.preventDefault(); openPolicy('terminos')">Términos</a>
+                <a href="#" class="policy-link" onclick="event.preventDefault(); openPolicy('cookies')">Cookies</a>
+                <a href="#" class="policy-link" onclick="event.preventDefault(); openPolicy('legal')">Aviso Legal</a>
+                <a href="#" class="policy-link" onclick="event.preventDefault(); openPolicy('datos')">Datos Personales</a>
+                <a href="https://wa.me/573208546588?text=Hola%2C%20necesito%20informaci%C3%B3n%20de%20la%20biblioteca" target="_blank" rel="noopener noreferrer" class="whatsapp-footer-link" aria-label="Escríbenos por WhatsApp">
+                    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.26.6 4.47 1.73 6.42L3.2 28.8l6.55-1.7a12.74 12.74 0 0 0 6.25 1.62h.01c7.06 0 12.8-5.74 12.8-12.8s-5.74-12.72-12.8-12.72zm0 23.36h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.02 1.05 1.07-3.92-.25-.4a10.57 10.57 0 0 1-1.62-5.65c0-5.87 4.78-10.64 10.65-10.64 2.84 0 5.51 1.11 7.52 3.12a10.58 10.58 0 0 1 3.12 7.53c0 5.87-4.78 10.64-10.65 10.64zm5.84-7.97c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65s1.14 3.08 1.3 3.29c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg>
+                    <span>Escríbenos por WhatsApp</span>
+                </a>
+            </div>
+
+            <!-- Ornamentos de esquina inferiores (Filigrana Dorada) -->
+            <svg class="corner-bottom corner-bl" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M6,94 L6,20 Q6,6 20,6 L94,6" stroke="#8a6a2a" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M14,86 L14,26 Q14,14 26,14 L86,14" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M14,52 Q36,52 36,30 Q36,16 56,16" stroke="#b8893d" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M20,44 C30,44 34,36 30,28 M44,20 C44,30 52,34 60,30" stroke="#8a6a2a" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M60,14 Q74,14 74,28 M14,60 Q14,74 28,74" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="26" cy="26" r="7" fill="#8b2626" stroke="#d4a338" stroke-width="2.5"/>
+                <circle cx="26" cy="26" r="2.5" fill="#f2cb6b"/>
+                <path d="M26,33 C26,48 16,54 16,70 M33,26 C48,26 54,36 70,36" stroke="#b8893d" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M74,36 C82,40 84,50 80,58 M36,74 C40,82 50,84 58,80" stroke="#8a6a2a" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="80" cy="60" r="3" fill="#d4a338"/>
+                <circle cx="60" cy="80" r="3" fill="#d4a338"/>
+            </svg>
+            <svg class="corner-bottom corner-br" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M6,94 L6,20 Q6,6 20,6 L94,6" stroke="#8a6a2a" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M14,86 L14,26 Q14,14 26,14 L86,14" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M14,52 Q36,52 36,30 Q36,16 56,16" stroke="#b8893d" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M20,44 C30,44 34,36 30,28 M44,20 C44,30 52,34 60,30" stroke="#8a6a2a" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M60,14 Q74,14 74,28 M14,60 Q14,74 28,74" stroke="#d4a338" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="26" cy="26" r="7" fill="#8b2626" stroke="#d4a338" stroke-width="2.5"/>
+                <circle cx="26" cy="26" r="2.5" fill="#f2cb6b"/>
+                <path d="M26,33 C26,48 16,54 16,70 M33,26 C48,26 54,36 70,36" stroke="#b8893d" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M74,36 C82,40 84,50 80,58 M36,74 C40,82 50,84 58,80" stroke="#8a6a2a" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="80" cy="60" r="3" fill="#d4a338"/>
+                <circle cx="60" cy="80" r="3" fill="#d4a338"/>
+            </svg>
+        </main>
+    </div>
+
+    <!-- =========================================================
+         3. MODAL MEDIEVAL INTERACTIVO (DETALLES Y RESERVA)
+         ========================================================= -->
+    <div id="bookModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 modal-backdrop">
+        <div class="parchment-sheet w-full max-w-lg rounded-xl border-4 border-[#5c3818] p-6 sm:p-7 relative shadow-2xl modal-panel">
+            
+            <!-- Botón Cerrar Modal -->
+            <button onclick="closeModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3a2210] text-[#f4e4c1] hover:bg-[#8f1d1d] font-bold flex items-center justify-center cursor-pointer border border-[#d4a338]">
+                ✕
+            </button>
+
+            <!-- Encabezado del Modal -->
+            <div class="border-b-2 border-[#8c6638]/50 pb-3 mb-4">
+                <span id="modalCategoryTag" class="inline-block text-xs font-cinzel font-bold uppercase tracking-widest px-2.5 py-0.5 rounded bg-[#8f1d1d] text-[#f9efd8] mb-1">
+                    Categoría
+                </span>
+                <h3 id="modalBookTitle" class="font-cinzel font-extrabold text-2xl text-[#261407]">
+                    Título del Libro
+                </h3>
+                <p id="modalBookAuthor" class="text-base font-bold text-[#5c3c1e] italic">
+                    Autor del Libro
+                </p>
+            </div>
+
+            <!-- Sinopsis del Códice -->
+            <p id="modalBookSynopsis" class="text-base sm:text-lg text-[#2b1708] leading-relaxed mb-5">
+                Descripción histórica y literaria del volumen seleccionado.
+            </p>
+
+            <!-- Formulario de Reserva Rápida -->
+            <form id="reserveForm" onsubmit="handleReservation(event)" class="bg-[#e6d1a8]/80 p-4 rounded-lg border border-[#8c6638]">
+                <h4 class="font-cinzel font-bold text-sm uppercase tracking-wider text-[#3b210c] mb-3">
+                    Registro de Préstamo / Reserva
+                </h4>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-bold text-[#2b1708] mb-1">Seleccionar Tomo:</label>
+                        <select id="modalBookSelect" onchange="syncModalBook(this.value)" class="w-full px-3 py-2 rounded bg-[#faf2e1] border border-[#7c582b] text-[#261407] font-semibold focus:outline-none">
+                            <!-- Opciones cargadas vía JS -->
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-[#2b1708] mb-1">Nombre del Lector:</label>
+                        <input type="text" id="readerName" required readonly placeholder="Ej. Isabel de Castilla" class="w-full px-3 py-1.5 rounded bg-[#faf2e1] border border-[#7c582b] text-[#261407] opacity-80 cursor-not-allowed focus:outline-none">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-bold text-[#2b1708] mb-1">Correo Electrónico:</label>
+                            <input type="email" id="readerEmail" required readonly placeholder="Ej. lector@correo.com" class="w-full px-3 py-1.5 rounded bg-[#faf2e1] border border-[#7c582b] text-[#261407] opacity-80 cursor-not-allowed focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-[#2b1708] mb-1">Código del Usuario:</label>
+                            <input type="text" id="readerCode" required readonly placeholder="Ej. 202410583" class="w-full px-3 py-1.5 rounded bg-[#faf2e1] border border-[#7c582b] text-[#261407] opacity-80 cursor-not-allowed focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-bold text-[#2b1708] mb-1">Fecha de Retiro:</label>
+                            <input type="date" id="reserveDate" required class="w-full px-3 py-1.5 rounded bg-[#faf2e1] border border-[#7c582b] text-[#261407] focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-[#2b1708] mb-1">Días de Préstamo:</label>
+                            <select id="loanDays" class="w-full px-3 py-1.5 rounded bg-[#faf2e1] border border-[#7c582b] text-[#261407] font-semibold focus:outline-none">
+                                <option value="3">3 días</option>
+                                <option value="7" selected>7 días</option>
+                                <option value="14">14 días</option>
+                                <option value="30">30 días</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mensaje de Confirmación (Reemplaza alert()) -->
+                <div id="reserveSuccessBox" class="hidden mt-3 p-3 rounded bg-[#294d32] text-[#f5eedc] border border-[#d4a338] text-sm font-semibold">
+                    ✓ ¡Sello estampado! Tu reserva ha sido inscrita en el registro de la biblioteca.
+                </div>
+
+                <div class="mt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded font-cinzel text-xs font-bold text-[#4a3018] hover:underline cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="btn-medieval btn-gold font-cinzel text-xs sm:text-sm font-bold px-5 py-2 rounded cursor-pointer">
+                        Sellar Préstamo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4. MODAL DE POLÍTICAS (PRIVACIDAD, PRÉSTAMOS, TÉRMINOS...)
+         ========================================================= -->
+    <div id="policyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 modal-backdrop">
+        <div class="parchment-sheet w-full max-w-2xl rounded-xl border-4 border-[#5c3818] relative shadow-2xl flex flex-col modal-panel" style="max-height: 90vh;">
+
+            <!-- Botón Cerrar -->
+            <button onclick="closePolicy()" title="Cerrar" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3a2210] text-[#f4e4c1] hover:bg-[#8b2626] font-bold flex items-center justify-center cursor-pointer border border-[#d4a84f] z-10">
+                ✕
+            </button>
+
+            <!-- Encabezado del documento -->
+            <div class="px-6 pt-5 pb-3 border-b-2 border-[#8c6638]/50">
+                <span class="text-xs font-cinzel font-bold uppercase tracking-widest text-[#8b2626]">Scriptorium Digital</span>
+                <h3 class="font-cinzel font-extrabold text-2xl text-[#2b1d12] mt-0.5">Carta de Políticas</h3>
+            </div>
+
+            <!-- Navegación entre políticas -->
+            <nav class="px-6 py-3 flex flex-wrap gap-2 border-b border-[#8c6638]/40" style="background: rgba(216, 190, 150, 0.45);">
+                <button class="policy-tab" onclick="scrollPolicy('privacidad')">Privacidad</button>
+                <button class="policy-tab" onclick="scrollPolicy('prestamos')">Préstamos</button>
+                <button class="policy-tab" onclick="scrollPolicy('terminos')">Términos</button>
+                <button class="policy-tab" onclick="scrollPolicy('cookies')">Cookies</button>
+                <button class="policy-tab" onclick="scrollPolicy('legal')">Aviso Legal</button>
+                <button class="policy-tab" onclick="scrollPolicy('datos')">Datos Personales</button>
+            </nav>
+
+            <!-- Contenido de las políticas -->
+            <div id="policyContent" class="overflow-y-auto px-6 py-5" style="max-height: 62vh;">
+
+                <!-- 1. PRIVACIDAD -->
+                <section id="policy-privacidad" class="policy-section mb-7">
+                    <h4>1. Política de Privacidad</h4>
+                    <p class="mb-2"><strong>Responsable del tratamiento:</strong> Biblioteca Digital Medieval — Scriptorium Digital.</p>
+                    <p class="mb-2">Recopilamos únicamente los datos que ingresas voluntariamente al solicitar un préstamo:</p>
+                    <ul class="mb-2">
+                        <li>Nombre completo del lector</li>
+                        <li>Correo electrónico</li>
+                        <li>Código estudiantil</li>
+                        <li>Fecha de retiro y días de préstamo solicitados</li>
+                    </ul>
+                    <p class="mb-2"><strong>Finalidad:</strong> gestionar tu reserva, informarte la fecha de devolución y mantener el registro de préstamos de la biblioteca.</p>
+                    <p class="mb-2"><strong>Conservación:</strong> los datos se guardan en nuestra base de datos (Supabase) mientras dure la relación con la biblioteca y los plazos legales aplicables.</p>
+                    <p><strong>Compromiso:</strong> no vendemos ni compartimos tus datos con terceros con fines comerciales. Solo accede el personal autorizado de la biblioteca.</p>
+                </section>
+
+                <!-- 2. PRÉSTAMOS -->
+                <section id="policy-prestamos" class="policy-section mb-7">
+                    <h4>2. Política de Préstamos y Devoluciones</h4>
+                    <ul class="mb-2">
+                        <li><strong>Quién puede pedir:</strong> todo usuario con un código estudiantil válido registrado.</li>
+                        <li><strong>Duración:</strong> 3, 7, 14 o 30 días, según elijas al hacer la solicitud. La fecha de devolución se calcula automáticamente al confirmar.</li>
+                        <li><strong>Límite:</strong> máximo 2 tomos prestados simultáneamente por usuario.</li>
+                        <li><strong>Renovación:</strong> puede solicitarse antes del vencimiento, siempre que nadie tenga reservado el ejemplar.</li>
+                        <li><strong>Retrasos:</strong> se enviará un recordatorio; acumular retrasos suspende temporalmente nuevos préstamos.</li>
+                        <li><strong>Daños o pérdida:</strong> el usuario es responsable de la reposición del ejemplar o de una compensación acordada.</li>
+                    </ul>
+                    <p>La biblioteca se reserva el derecho de actualizar el estado de un préstamo ante cualquier incidencia.</p>
+                </section>
+
+                <!-- 3. TÉRMINOS -->
+                <section id="policy-terminos" class="policy-section mb-7">
+                    <h4>3. Términos y Condiciones de Uso</h4>
+                    <ul class="mb-2">
+                        <li><strong>Uso permitido:</strong> consulta del catálogo y solicitud de préstamos con fines académicos.</li>
+                        <li><strong>Información veraz:</strong> el código estudiantil es personal e intransferible; cada usuario responde de sus solicitudes.</li>
+                        <li><strong>Prohibido:</strong> suplantación de identidad, accesos no autorizados, alteración del sitio o del registro de préstamos.</li>
+                        <li><strong>Propiedad intelectual:</strong> las obras pertenecen a sus autores y editoriales; este sitio solo indexa información bibliográfica.</li>
+                        <li><strong>Cambios:</strong> estos términos pueden actualizarse; el uso continuo del sitio implica su aceptación.</li>
+                        <li><strong>Responsabilidad:</strong> la información bibliográfica (sinopsis, disponibilidad) es orientativa y puede variar.</li>
+                    </ul>
+                </section>
+
+                <!-- 4. COOKIES -->
+                <section id="policy-cookies" class="policy-section mb-7">
+                    <h4>4. Política de Cookies</h4>
+                    <p class="mb-2">Este sitio <strong>no utiliza cookies de publicidad ni rastreadores de terceros</strong> (Google Analytics, redes sociales, etc.).</p>
+                    <ul class="mb-2">
+                        <li>La búsqueda, los filtros por categoría y el modal de préstamos funcionan sin guardar cookies.</li>
+                        <li>No se crea un perfil de navegación ni se comparte actividad con terceros.</li>
+                        <li>Si en el futuro se incorporan cookies analíticas o funcionales, se avisará en esta página y se pedirá tu consentimiento previo.</li>
+                    </ul>
+                    <p>Puedes eliminar o bloquear cualquier cookie desde la configuración de tu navegador sin que eso impida usar el sitio.</p>
+                </section>
+
+                <!-- 5. AVISO LEGAL -->
+                <section id="policy-legal" class="policy-section mb-7">
+                    <h4>5. Aviso Legal y Derechos de Autor</h4>
+                    <ul class="mb-2">
+                        <li>Las portadas e ilustraciones del catálogo son <strong>originales</strong>, creadas para este sitio.</li>
+                        <li>Los títulos, autores y sinopsis describen obras protegidas por derechos de autor de sus respectivos autores y editoriales.</li>
+                        <li>Este sitio <strong>no distribuye archivos ni copias</strong> de los libros: solo ofrece información y el registro de préstamos presenciales.</li>
+                        <li>Los nombres de las obras se usan con fines informativos y académicos.</li>
+                    </ul>
+                    <p>Si eres titular de un derecho y consideras que se ha hecho un uso indebido de tu contenido, escríbenos y lo retiraremos.</p>
+                </section>
+
+                <!-- 6. DATOS PERSONALES -->
+                <section id="policy-datos" class="policy-section mb-2">
+                    <h4>6. Protección de Datos Personales (Ley 1581 de 2012)</h4>
+                    <p class="mb-2">Al enviar el formulario de préstamo, <strong>autorizas el tratamiento de tus datos personales</strong> conforme a la Ley 1581 de 2012 de protección de datos personales (Colombia) y sus decretos reglamentarios.</p>
+                    <ul class="mb-2">
+                        <li><strong>Derechos ARCO:</strong> puedes ejercer el Acceso, Rectificación, Cancelación y Oposición a tus datos.</li>
+                        <li><strong>Finalidad:</strong> exclusivamente la gestión de préstamos de la biblioteca.</li>
+                        <li><strong>Datos sensibles:</strong> no se recopilan ni tratan datos sensibles (salud, biometría, creencias, etc.).</li>
+                        <li><strong>Revocación:</strong> puedes revocar la autorización en cualquier momento escribiendo al correo de contacto.</li>
+                    </ul>
+                    <p><strong>Contacto para solicitudes:</strong> biblioteca@scriptorium.edu</p>
+                </section>
+
+                <p class="text-center text-xs font-cinzel text-[#7a5730] pt-2 border-t border-[#8c6638]/40">
+                    Última actualización: noviembre de 2026
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4b. MODAL DE ACCESO (INICIAR SESIÓN / CREAR CUENTA)
+         ========================================================= -->
+    <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 modal-backdrop">
+        <div class="parchment-sheet w-full max-w-md rounded-xl border-4 border-[#5c3818] p-6 relative shadow-2xl modal-panel" style="max-height: 92vh; overflow-y: auto;">
+
+            <button onclick="closeAuthModal()" title="Cerrar" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3a2210] text-[#f4e4c1] hover:bg-[#8b2626] font-bold flex items-center justify-center cursor-pointer border border-[#d4a84f] z-10">
+                ✕
+            </button>
+
+            <div class="border-b-2 border-[#8c6638]/50 pb-3 mb-4">
+                <span class="text-xs font-cinzel font-bold uppercase tracking-widest text-[#8b2626]">Scriptorium Digital</span>
+                <h3 class="font-cinzel font-extrabold text-2xl text-[#261407] mt-0.5">Acceso al Scriptorium</h3>
+            </div>
+
+            <!-- Pestañas -->
+            <div class="auth-tabs">
+                <button id="tabLogin" class="auth-tab active" onclick="switchAuthTab('login')">Iniciar sesión</button>
+                <button id="tabRegistro" class="auth-tab" onclick="switchAuthTab('registro')">Crear cuenta</button>
+            </div>
+
+            <div id="authError" class="auth-error hidden"></div>
+            <div id="authOk" class="auth-ok hidden"></div>
+
+            <!-- ===== FORMULARIO LOGIN ===== -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="field">
+                    <label for="loginCorreo">Correo electrónico</label>
+                    <input type="email" id="loginCorreo" required placeholder="tu@correo.com" autocomplete="email">
+                </div>
+                <div class="field">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-auth w-full mt-1" style="padding: 11px; font-size: 13px;">
+                    Entrar al Scriptorium
+                </button>
+                <p class="field-hint text-center mt-3">
+                    ¿No tienes cuenta? Pulsa <strong>Crear cuenta</strong> arriba.
+                </p>
+            </form>
+
+            <!-- ===== FORMULARIO REGISTRO ===== -->
+            <form id="registroForm" class="hidden" onsubmit="handleRegistro(event)">
+                <div class="field">
+                    <label for="regNombre">Nombre completo</label>
+                    <input type="text" id="regNombre" required placeholder="Ej. Isabel de Castilla" autocomplete="name">
+                </div>
+                <div class="field">
+                    <label for="regCorreo">Correo electrónico</label>
+                    <input type="email" id="regCorreo" required placeholder="tu@correo.com" autocomplete="email">
+                </div>
+                <div class="field">
+                    <label for="regTelefono">Teléfono</label>
+                    <input type="tel" id="regTelefono" placeholder="Ej. 3001234567" autocomplete="tel">
+                </div>
+                <div class="field">
+                    <label for="regPassword">Contraseña</label>
+                    <input type="password" id="regPassword" required placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                    <div class="field-hint">Mínimo 6 caracteres.</div>
+                </div>
+
+                <!-- Selector de rol -->
+                <label class="block font-cinzel font-bold text-[11.5px] uppercase tracking-wide text-[#3b210c] mb-1.5">
+                    ¿Quién eres?
+                </label>
+                <div class="role-picker">
+                    <div id="roleEstudiante" class="role-option selected" onclick="pickRole('estudiante')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')pickRole('estudiante')">
+                        <span class="role-icon">🎓</span>
+                        <span class="role-name">Estudiante</span>
+                    </div>
+                    <div id="roleProfesor" class="role-option" onclick="pickRole('profesor')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')pickRole('profesor')">
+                        <span class="role-icon">📜</span>
+                        <span class="role-name">Profesor</span>
+                    </div>
+                </div>
+
+                <!-- Dato según el rol -->
+                <div class="field">
+                    <label for="regRolDetalle" id="regRolLabel">Facultad</label>
+                    <input type="text" id="regRolDetalle" required placeholder="Ej. Ingeniería">
+                </div>
+
+                <button type="submit" class="btn-auth w-full mt-1" style="padding: 11px; font-size: 13px;">
+                    Crear mi cuenta
+                </button>
+                <p class="field-hint text-center mt-3">
+                    Tus datos se guardan en la biblioteca según tu rol.
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         4c. ZONA DE USUARIO (MIS PRÉSTAMOS + PEDIR PRÉSTAMO)
+         ========================================================= -->
+    <div id="userZoneModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-xs p-4 modal-backdrop">
+        <div class="parchment-sheet w-full max-w-2xl rounded-xl border-4 border-[#5c3818] relative shadow-2xl flex flex-col modal-panel" style="max-height: 90vh;">
+
+            <button onclick="closeUserZone()" title="Cerrar" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#3a2210] text-[#f4e4c1] hover:bg-[#8b2626] font-bold flex items-center justify-center cursor-pointer border border-[#d4a84f] z-10">
+                ✕
+            </button>
+
+            <div class="px-6 pt-5 pb-3 border-b-2 border-[#8c6638]/50">
+                <span class="text-xs font-cinzel font-bold uppercase tracking-widest text-[#8b2626]">Zona personal del lector</span>
+                <h3 class="font-cinzel font-extrabold text-2xl text-[#261407] mt-0.5">Mi biblioteca</h3>
+            </div>
+
+            <div class="overflow-y-auto px-6 py-4" style="max-height: 66vh;">
+
+                <!-- Cabecera con datos del usuario -->
+                <div class="userzone-header">
+                    <div class="userzone-avatar" id="uzAvatar">?</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-cinzel font-extrabold text-lg text-[#261407] truncate" id="uzName">Usuario</div>
+                        <div class="text-sm text-[#5c4330] truncate" id="uzEmail">correo@ejemplo.com</div>
+                        <div class="mt-1 flex items-center gap-2 flex-wrap">
+                            <span class="rol-tag" id="uzRol">Estudiante</span>
+                            <span class="text-xs font-bold text-[#7a5730]" id="uzDetalle"></span>
+                            <span class="text-xs text-[#7a5730]" id="uzCodigo"></span>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="btn-auth btn-auth-ghost" style="font-size: 10px; padding: 7px 11px;">
+                        Salir
+                    </button>
+                </div>
+
+                <!-- Pedir un préstamo nuevo -->
+                <div class="userzone-section-title">Pedir un préstamo</div>
+                <form onsubmit="handleUserLoan(event)" class="bg-[#e6d1a8]/70 p-4 rounded-lg border border-[#8c6638]">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="field mb-0">
+                            <label for="uzBook">Tomó a solicitar</label>
+                            <select id="uzBook" required></select>
+                        </div>
+                        <div class="field mb-0">
+                            <label for="uzDays">Días de préstamo</label>
+                            <select id="uzDays">
+                                <option value="3">3 días</option>
+                                <option value="7" selected>7 días</option>
+                                <option value="14">14 días</option>
+                                <option value="30">30 días</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field mt-3 mb-0">
+                        <label for="uzDate">Fecha de retiro</label>
+                        <input type="date" id="uzDate" required>
+                    </div>
+                    <div id="uzLoanMsg" class="hidden mt-3 p-3 rounded text-sm font-semibold border"></div>
+                    <div class="mt-4 flex justify-end">
+                        <button type="submit" class="btn-auth" style="padding: 10px 18px; font-size: 12px;">
+                            Sellar mi préstamo
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Lista de préstamos -->
+                <div class="userzone-section-title">Mis préstamos</div>
+                <div id="uzLoans" class="text-sm">
+                    <div class="empty-loans">Cargando tus préstamos…</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         5. LÓGICA JAVASCRIPT (CATÁLOGO, PORTADAS SVG Y FILTROS)
+         ========================================================= -->
+    <script>
+        // Base de datos con los 4 libros exclusivos del usuario y sus portadas SVG medievales
+        const booksData = [
+            {
+                id: 1,
+                title: "El Principito",
+                author: "Antoine de Saint-Exupéry",
+                category: "Fabula",
+                editionTag: "Ediciones Destacadas",
+                synopsis: "Una fábula poética y filosófica sobre un pequeño príncipe que viaja de asteroide en asteroide descubriendo el verdadero valor de la amistad, el amor y lo esencial que es invisible a los ojos.",
+                coverSvg: `
+                    <svg viewBox="0 0 140 200" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="principitoBg" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#f2e2c2"/>
+                                <stop offset="65%" stop-color="#dfc496"/>
+                                <stop offset="100%" stop-color="#bfa06d"/>
+                            </linearGradient>
+                            <filter id="texP1" x="0" y="0" width="100%" height="100%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="4" seed="11" result="n"/>
+                                <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+                                <feComponentTransfer in="g" result="t"><feFuncA type="linear" slope="0.22"/></feComponentTransfer>
+                                <feBlend in="SourceGraphic" in2="t" mode="multiply"/>
+                            </filter>
+                            <radialGradient id="vigP1" cx="50%" cy="45%" r="72%">
+                                <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+                                <stop offset="100%" stop-color="#3a2410" stop-opacity="0.5"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="140" height="200" fill="url(#principitoBg)"/>
+                        <rect x="6" y="6" width="128" height="188" fill="none" stroke="#4a3118" stroke-width="1.8"/>
+                        <text x="70" y="30" text-anchor="middle" fill="#2b1807" font-family="Cinzel, serif" font-weight="bold" font-size="13.5">El Principito</text>
+                        <!-- Estrellas alrededor -->
+                        <polygon points="34,58 36,63 41,63 37,66 38,71 34,68 30,71 31,66 27,63 32,63" fill="#c98a2c"/>
+                        <polygon points="104,52 106,56 110,56 107,59 108,63 104,60 100,63 101,59 98,56 102,56" fill="#c98a2c"/>
+                        <circle cx="48" cy="45" r="1.5" fill="#7c582b"/>
+                        <circle cx="92" cy="76" r="1.8" fill="#7c582b"/>
+                        <!-- Asteroide B-612 -->
+                        <circle cx="70" cy="158" r="44" fill="#c79e63" stroke="#3d2610" stroke-width="2"/>
+                        <circle cx="52" cy="146" r="5" fill="#a88048"/>
+                        <circle cx="88" cy="152" r="7" fill="#a88048"/>
+                        <circle cx="70" cy="175" r="4" fill="#a88048"/>
+                        <!-- Pequeño volcán y rosa -->
+                        <path d="M40,124 L46,112 L52,124 Z" fill="#8c6239" stroke="#3d2610" stroke-width="1.2"/>
+                        <line x1="94" y1="122" x2="94" y2="112" stroke="#3f6b3c" stroke-width="1.8"/>
+                        <circle cx="94" cy="110" r="3" fill="#9e2a2b"/>
+                        <!-- Silueta del Principito con bufanda -->
+                        <path d="M66,115 L66,96 L74,96 L74,115 Z" fill="#4f6d5a" stroke="#2b1807" stroke-width="1.3"/>
+                        <circle cx="70" cy="89" r="5.5" fill="#f5d7a8" stroke="#2b1807" stroke-width="1.2"/>
+                        <!-- Cabello dorado -->
+                        <path d="M64,87 Q70,80 76,87" fill="#e6b44c" stroke="#2b1807" stroke-width="1"/>
+                        <!-- Bufanda ondeando al viento -->
+                        <path d="M73,96 Q86,93 95,98 Q85,101 73,99 Z" fill="#d99b38" stroke="#2b1807" stroke-width="1"/>
+                        <!-- Grano de papel envejecido y viñeta -->
+                        <rect width="140" height="200" fill="#8a6a3a" opacity="0.5" filter="url(#texP1)" style="mix-blend-mode:multiply"/>
+                        <rect width="140" height="200" fill="url(#vigP1)"/>
+                    </svg>
+                `
+            },
+            {
+                id: 2,
+                title: "Cien Años de Soledad",
+                author: "Gabriel García Márquez",
+                category: "Novela",
+                editionTag: "Ediciones Destacadas",
+                synopsis: "La crónica mítica de siete generaciones de la estirpe de los Buendía en el pueblo mágico y atemporal de Macondo.",
+                coverSvg: `
+                    <svg viewBox="0 0 140 200" class="w-full h-full">
+                        <defs>
+                            <filter id="texP2" x="0" y="0" width="100%" height="100%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="5" seed="4" result="n"/>
+                                <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+                                <feComponentTransfer in="g" result="t"><feFuncA type="linear" slope="0.3"/></feComponentTransfer>
+                                <feBlend in="SourceGraphic" in2="t" mode="overlay"/>
+                            </filter>
+                            <radialGradient id="vigP2" cx="50%" cy="45%" r="72%">
+                                <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+                                <stop offset="100%" stop-color="#000" stop-opacity="0.55"/>
+                            </radialGradient>
+                            <linearGradient id="sheenP2" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fff" stop-opacity="0.14"/>
+                                <stop offset="40%" stop-color="#fff" stop-opacity="0"/>
+                                <stop offset="100%" stop-color="#000" stop-opacity="0.2"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="140" height="200" fill="#3d2212"/>
+                        <rect width="140" height="200" fill="#7a5230" opacity="0.55" filter="url(#texP2)"/>
+                        <rect x="7" y="7" width="126" height="186" fill="none" stroke="#b8893d" stroke-width="2.2"/>
+                        <rect x="13" y="13" width="114" height="174" fill="none" stroke="#8c6223" stroke-width="1"/>
+                        <!-- Cierres de cuero repujado -->
+                        <rect x="128" y="88" width="12" height="24" rx="2" fill="#2b160a" stroke="#c99744" stroke-width="1.2"/>
+                        <!-- Laberinto grabado en relieve -->
+                        <g stroke="#c99744" stroke-width="1.6" fill="none" opacity="0.9">
+                            <rect x="24" y="24" width="92" height="152" rx="4"/>
+                            <rect x="34" y="34" width="72" height="132" rx="3"/>
+                            <rect x="44" y="44" width="52" height="112" rx="2"/>
+                            <circle cx="70" cy="100" r="24" fill="#2b160a" stroke="#d4a338" stroke-width="2"/>
+                            <path d="M70,76 L70,124 M46,100 L94,100" stroke="#b8893d" stroke-width="1.4"/>
+                            <circle cx="70" cy="100" r="9" fill="#8f1d1d" stroke="#f2cb6b" stroke-width="1.5"/>
+                        </g>
+                        <!-- Brillo del cuero y viñeta -->
+                        <rect width="140" height="200" fill="url(#sheenP2)"/>
+                        <rect width="140" height="200" fill="url(#vigP2)"/>
+                    </svg>
+                `
+            },
+            {
+                id: 3,
+                title: "El Código da Vinci",
+                author: "Dan Brown",
+                category: "Novela",
+                editionTag: "Ediciones Destacadas",
+                synopsis: "Un apasionante misterio oculto entre manuscritos renacentistas, sociedades secretas y las obras maestras de Leonardo da Vinci.",
+                coverSvg: `
+                    <svg viewBox="0 0 140 200" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="davinciBg" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#e3cfa3"/>
+                                <stop offset="55%" stop-color="#cbb07c"/>
+                                <stop offset="100%" stop-color="#9e7f4c"/>
+                            </linearGradient>
+                            <filter id="texP3" x="0" y="0" width="100%" height="100%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" seed="19" result="n"/>
+                                <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+                                <feComponentTransfer in="g" result="t"><feFuncA type="linear" slope="0.2"/></feComponentTransfer>
+                                <feBlend in="SourceGraphic" in2="t" mode="multiply"/>
+                            </filter>
+                            <radialGradient id="vigP3" cx="50%" cy="45%" r="72%">
+                                <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+                                <stop offset="100%" stop-color="#3a2410" stop-opacity="0.48"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="140" height="200" fill="url(#davinciBg)"/>
+                        <rect x="6" y="6" width="128" height="188" fill="none" stroke="#3d2710" stroke-width="1.8"/>
+                        <!-- Hombre de Vitruvio estilo boceto -->
+                        <circle cx="70" cy="104" r="46" fill="none" stroke="#5c3d1e" stroke-width="1.5"/>
+                        <rect x="30" y="64" width="80" height="80" fill="none" stroke="#5c3d1e" stroke-width="1.3"/>
+                        <!-- Figura humana proporcionada -->
+                        <circle cx="70" cy="76" r="6" fill="none" stroke="#3b240e" stroke-width="1.5"/>
+                        <line x1="70" y1="82" x2="70" y2="112" stroke="#3b240e" stroke-width="1.8"/>
+                        <!-- Brazos horizontales y diagonales -->
+                        <line x1="34" y1="88" x2="106" y2="88" stroke="#3b240e" stroke-width="1.5"/>
+                        <line x1="38" y1="74" x2="70" y2="88" stroke="#3b240e" stroke-width="1.3"/>
+                        <line x1="102" y1="74" x2="70" y2="88" stroke="#3b240e" stroke-width="1.3"/>
+                        <!-- Piernas -->
+                        <line x1="70" y1="112" x2="54" y2="142" stroke="#3b240e" stroke-width="1.5"/>
+                        <line x1="70" y1="112" x2="86" y2="142" stroke="#3b240e" stroke-width="1.5"/>
+                        <line x1="70" y1="112" x2="64" y2="144" stroke="#3b240e" stroke-width="1.3"/>
+                        <line x1="70" y1="112" x2="76" y2="144" stroke="#3b240e" stroke-width="1.3"/>
+                        <!-- Criptex cilíndrico en la esquina inferior derecha -->
+                        <rect x="102" y="114" width="22" height="36" rx="3" fill="#4a3b2c" stroke="#d4a338" stroke-width="1.2"/>
+                        <line x1="102" y1="123" x2="124" y2="123" stroke="#d4a338" stroke-width="1"/>
+                        <line x1="102" y1="132" x2="124" y2="132" stroke="#d4a338" stroke-width="1"/>
+                        <line x1="102" y1="141" x2="124" y2="141" stroke="#d4a338" stroke-width="1"/>
+                        <!-- Manchas de tinta sepia y grano del papel -->
+                        <ellipse cx="24" cy="176" rx="16" ry="9" fill="#7a5527" opacity="0.18"/>
+                        <ellipse cx="118" cy="44" rx="12" ry="7" fill="#7a5527" opacity="0.15"/>
+                        <rect width="140" height="200" fill="#8a6a3a" opacity="0.45" filter="url(#texP3)" style="mix-blend-mode:multiply"/>
+                        <rect width="140" height="200" fill="url(#vigP3)"/>
+                    </svg>
+                `
+            },
+            {
+                id: 4,
+                title: "Don Quijote de la Mancha",
+                author: "Miguel de Cervantes",
+                category: "Novela",
+                editionTag: "Ediciones Destacadas",
+                synopsis: "Las inmortales aventuras del ingenioso hidalgo Alonso Quijano y su fiel escudero Sancho Panza por las tierras de La Mancha.",
+                coverSvg: `
+                    <svg viewBox="0 0 140 200" class="w-full h-full">
+                        <defs>
+                            <linearGradient id="quijoteSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#c9965b"/>
+                                <stop offset="65%" stop-color="#e3be85"/>
+                                <stop offset="100%" stop-color="#6e4723"/>
+                            </linearGradient>
+                            <filter id="texP4" x="0" y="0" width="100%" height="100%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="4" seed="27" result="n"/>
+                                <feColorMatrix in="n" type="saturate" values="0" result="g"/>
+                                <feComponentTransfer in="g" result="t"><feFuncA type="linear" slope="0.24"/></feComponentTransfer>
+                                <feBlend in="SourceGraphic" in2="t" mode="multiply"/>
+                            </filter>
+                            <radialGradient id="vigP4" cx="50%" cy="42%" r="75%">
+                                <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+                                <stop offset="100%" stop-color="#2e1a08" stop-opacity="0.55"/>
+                            </radialGradient>
+                            <radialGradient id="sunP4" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.9"/>
+                                <stop offset="100%" stop-color="#ffd36a" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <rect width="140" y="0" height="200" fill="url(#quijoteSky)"/>
+                        <!-- Sol poniente detrás del horizonte -->
+                        <circle cx="96" cy="150" r="34" fill="url(#sunP4)"/>
+                        <rect x="6" y="6" width="128" height="188" fill="none" stroke="#3d240e" stroke-width="1.8"/>
+                        <text x="70" y="25" text-anchor="middle" fill="#261407" font-family="Cinzel, serif" font-weight="bold" font-size="12.5">Don Quijote</text>
+                        <text x="70" y="39" text-anchor="middle" fill="#261407" font-family="Cinzel, serif" font-weight="bold" font-size="11.5">de la Mancha</text>
+                        <!-- Molino lejano -->
+                        <polygon points="24,155 33,110 42,155" fill="#5e3e22"/>
+                        <path d="M16,96 L50,130 M50,96 L16,130" stroke="#3b2310" stroke-width="2.2"/>
+                        <!-- Silueta Caballero y Rocinante -->
+                        <path d="M58,165 L68,128 L100,124 L110,165 M78,126 L78,94 L89,94 L89,124" fill="#21140b"/>
+                        <circle cx="83" cy="85" r="7" fill="#21140b"/>
+                        <!-- Lanza diagonal -->
+                        <line x1="48" y1="152" x2="118" y2="56" stroke="#21140b" stroke-width="2.5"/>
+                        <!-- Suelo -->
+                        <path d="M0,162 Q70,152 140,166 L140,200 L0,200 Z" fill="#4f3319"/>
+                        <!-- Nubes sutiles, grano y viñeta -->
+                        <ellipse cx="30" cy="58" rx="24" ry="6" fill="#f2dcae" opacity="0.35"/>
+                        <ellipse cx="112" cy="76" rx="18" ry="5" fill="#f2dcae" opacity="0.3"/>
+                        <rect width="140" height="200" fill="#8a6a3a" opacity="0.45" filter="url(#texP4)" style="mix-blend-mode:multiply"/>
+                        <rect width="140" height="200" fill="url(#vigP4)"/>
+                    </svg>
+                `
+            }
+        ];
+
+        // Estado actual de filtros
+        let currentSearch = "";
+        let currentCategory = "Todas";
+        let selectedModalBookId = 1;
+
+        // Íconos grabados disponibles para las tarjetas de categoría
+        const categoryIcons = {
+            fabula: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+                <path d="M12,72 Q30,66 50,74 Q70,66 88,72 L84,32 Q66,26 50,34 Q34,26 16,32 Z" fill="#f7eedc" stroke="#2c190b" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M10,74 Q30,68 50,77 Q70,68 90,74" fill="none" stroke="#5c2814" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="50" y1="34" x2="50" y2="76" stroke="#2c190b" stroke-width="2"/>
+                <path d="M22,42 Q34,39 44,43 M22,50 Q34,47 44,51 M22,58 Q34,55 44,59" stroke="#6b4c2d" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M56,43 Q66,39 78,42 M56,51 Q66,47 78,50" stroke="#6b4c2d" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M55,62 L84,16 C87,24 83,38 72,48 C65,54 59,58 55,62 Z" fill="#5e828a" stroke="#1f140b" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M52,66 L82,19" stroke="#f7eedc" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>`,
+            novela: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+                <polygon points="18,74 76,66 84,76 26,84" fill="#8c3b2b" stroke="#261407" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="26,84 84,76 84,84 26,92" fill="#e8d7b5" stroke="#261407" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M30,64 Q50,56 70,62 L66,24 Q50,18 34,25 Z" fill="#f7eedc" stroke="#2c190b" stroke-width="2.5" stroke-linejoin="round"/>
+                <line x1="50" y1="21" x2="50" y2="62" stroke="#2c190b" stroke-width="2"/>
+                <path d="M37,34 Q44,31 47,35 M37,42 Q44,39 47,43 M53,35 Q60,31 64,34 M53,43 Q60,39 64,42" stroke="#6b4c2d" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="76" cy="30" r="9" fill="none" stroke="#8f1d1d" stroke-width="2.5"/>
+                <path d="M76,25 L76,35 M71,30 L81,30" stroke="#8f1d1d" stroke-width="2"/>
+            </svg>`,
+            ciencia: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+                <polygon points="18,74 76,66 84,76 26,84" fill="#8c3b2b" stroke="#261407" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="26,84 84,76 84,84 26,92" fill="#e8d7b5" stroke="#261407" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="30" y1="88" x2="80" y2="80" stroke="#7c582b" stroke-width="1.2"/>
+                <path d="M44,20 L56,20 L56,34 C68,38 74,50 70,61 C66,71 54,75 44,72 C33,69 27,57 31,46 C34,39 39,35 44,34 Z" fill="#e6f0ec" fill-opacity="0.7" stroke="#261407" stroke-width="2.4" stroke-linejoin="round"/>
+                <rect x="45" y="13" width="10" height="7" rx="1" fill="#b58348" stroke="#261407" stroke-width="2"/>
+                <path d="M32,54 Q50,58 69,53 C71,62 63,72 50,72 C37,72 30,63 32,54 Z" fill="#598f64" stroke="#261407" stroke-width="1.8"/>
+                <circle cx="46" cy="63" r="2.2" fill="#d9f2de"/>
+                <circle cx="55" cy="59" r="1.8" fill="#d9f2de"/>
+                <circle cx="50" cy="46" r="2" fill="#598f64"/>
+            </svg>`,
+            historia: `<svg viewBox="0 0 100 100" class="w-20 h-20">
+                <line x1="30" y1="20" x2="30" y2="80" stroke="#4a2b14" stroke-width="3.5"/>
+                <line x1="70" y1="20" x2="70" y2="80" stroke="#4a2b14" stroke-width="3.5"/>
+                <rect x="22" y="14" width="56" height="7" rx="2" fill="#7a4b25" stroke="#261407" stroke-width="2.2"/>
+                <rect x="22" y="79" width="56" height="7" rx="2" fill="#7a4b25" stroke="#261407" stroke-width="2.2"/>
+                <path d="M34,21 C34,37 46,45 48,50 C46,55 34,63 34,79 L66,79 C66,63 54,55 52,50 C54,45 66,37 66,21 Z" fill="#f5efe1" stroke="#261407" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M38,33 L62,33 C60,41 53,46 50,49 C47,46 40,41 38,33 Z" fill="#cfa052"/>
+                <line x1="50" y1="49" x2="50" y2="72" stroke="#cfa052" stroke-width="2" stroke-dasharray="2,1"/>
+                <path d="M36,78 C38,69 45,65 50,65 C55,65 62,69 64,78 Z" fill="#cfa052"/>
+            </svg>`
+        };
+        const categoryIconsDefault = categoryIcons.fabula;
+
+        // Categorías cargadas desde la base de datos (GET /categoria)
+        let dbCategories = [];
+
+        async function loadCategories() {
+            const grid = document.getElementById("categoriesGrid");
+            try {
+                const res = await fetch("/categoria");
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const cats = await res.json();
+
+                // Deduplicar por nombre sin distinguir mayúsculas ("Novela" y "novela")
+                const seen = new Set();
+                dbCategories = cats.filter(c => {
+                    const key = (c.nombre || "").trim().toLowerCase();
+                    if (!key || seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                renderCategories();
+            } catch (err) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-6 px-4 bg-[#e8d5b0]/70 rounded-lg border border-[#8c6638]">
+                        <p class="font-cinzel font-bold text-[#4a2511]">No se pudieron cargar las categorías</p>
+                        <p class="text-sm text-[#5c3c1e] mt-1">Verifica que el servidor esté ejecutándose.</p>
+                    </div>`;
+            }
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById("categoriesGrid");
+            grid.innerHTML = dbCategories.map(cat => {
+                const key = cat.nombre.trim().toLowerCase();
+                const count = booksData.filter(b => b.category.trim().toLowerCase() === key).length;
+                const icon = categoryIcons[key] || categoryIconsDefault;
+                const inicial = cat.nombre.trim().charAt(0).toUpperCase();
+                const resto = cat.nombre.trim().slice(1);
+                return `
+                    <div onclick='filterByCategory(${JSON.stringify(cat.nombre)})' data-cat="${key}" class="category-frame rounded-md p-3 flex flex-col items-center text-center cursor-pointer">
+                        <div class="w-20 h-20 flex items-center justify-center mb-1">${icon}</div>
+                        <h4 class="font-cinzel-dec font-bold text-[15px] tracking-wide text-[#8b2626]">
+                            ${cat.nombre.trim()}
+                        </h4>
+                        <p class="text-[13px] font-bold text-[#5c4330] mt-1">${count} ${count === 1 ? "Libro" : "Libros"}</p>
+                    </div>`;
+            }).join("");
+            highlightActiveCategory();
+        }
+
+        // Resaltar la tarjeta de categoría activa (si hay)
+        function highlightActiveCategory() {
+            document.querySelectorAll("#categoriesGrid [data-cat]").forEach(el => {
+                if (currentCategory !== "Todas" && el.dataset.cat === currentCategory.trim().toLowerCase()) {
+                    el.style.borderColor = "#8f1d1d";
+                    el.style.boxShadow = "0 0 18px rgba(143, 29, 29, 0.45)";
+                } else {
+                    el.style.borderColor = "";
+                    el.style.boxShadow = "";
+                }
+            });
+        }
+
+        // Renderizar las tarjetas de libros en el DOM
+        function renderBooks() {
+            const container = document.getElementById("booksContainer");
+            const noResults = document.getElementById("noResultsMessage");
+            const filterBadge = document.getElementById("filterBadge");
+            const statusText = document.getElementById("activeCategoryStatus");
+
+            // Filtrar por texto de búsqueda y categoría
+            const filtered = booksData.filter(book => {
+                const matchesCategory = currentCategory === "Todas" ||
+                    book.category.trim().toLowerCase() === currentCategory.trim().toLowerCase();
+                const q = currentSearch.toLowerCase().trim();
+                const matchesQuery = !q || 
+                    book.title.toLowerCase().includes(q) || 
+                    book.author.toLowerCase().includes(q) || 
+                    book.category.toLowerCase().includes(q);
+                return matchesCategory && matchesQuery;
+            });
+
+            // Mostrar/ocultar insignia de filtro activo
+            if (currentCategory !== "Todas" || currentSearch.trim() !== "") {
+                filterBadge.classList.remove("hidden");
+                filterBadge.textContent = currentCategory !== "Todas" 
+                    ? `Categoría: ${currentCategory} (✕ Clic para ver todas)` 
+                    : `Búsqueda: "${currentSearch}"`;
+                filterBadge.onclick = clearSearch;
+                filterBadge.classList.add("cursor-pointer");
+                statusText.textContent = `Mostrando ${filtered.length} tomo(s) filtrado(s)`;
+            } else {
+                filterBadge.classList.add("hidden");
+                statusText.textContent = `Mostrando colección completa (${booksData.length} tomos destacados)`;
+            }
+
+            // Resaltar tarjeta de categoría activa (dinámica desde la BD)
+            highlightActiveCategory();
+
+            if (filtered.length === 0) {
+                container.innerHTML = "";
+                noResults.classList.remove("hidden");
+                return;
+            }
+
+            noResults.classList.add("hidden");
+            container.innerHTML = filtered.map(book => `
+                <article onclick="openReserveModal(${book.id})" class="group flex flex-col cursor-pointer">
+                    <!-- Portada del Libro Antiguo -->
+                    <div class="book-tome w-full aspect-[7/10] rounded-md overflow-hidden border border-[#3d2510] bg-[#3b2312] relative">
+                        ${book.coverSvg}
+                        <!-- Etiqueta sutil al pasar el cursor -->
+                        <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-2 text-center">
+                            <span class="font-cinzel text-xs font-bold text-[#f7e7c4] border border-[#d4a338] px-2.5 py-1 rounded bg-[#241407]/90">
+                                Pedir prestado
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Metadatos limpios del libro -->
+                    <div class="mt-2 mb-2 px-0.5">
+                        <h4 class="font-cinzel font-bold text-[11px] leading-snug text-[#2b1d12] group-hover:text-[#8b2626] transition-colors line-clamp-2">
+                            ${book.title}
+                        </h4>
+                        <p class="text-[10px] font-semibold text-[#5c4330] mt-0.5 line-clamp-2">
+                            ${book.author}
+                        </p>
+                        <span class="inline-block text-[9px] font-bold tracking-wide text-[#7a5730] mt-0.5">
+                            ${book.editionTag}
+                        </span>
+                    </div>
+
+                    <!-- Botón visible: Pedir prestado el libro -->
+                    <button 
+                        onclick="event.stopPropagation(); openReserveModal(${book.id})"
+                        class="btn-medieval btn-gold btn-book">
+                        Pedir prestado
+                    </button>
+                </article>
+            `).join("");
+        }
+
+        // Evento de búsqueda en tiempo real
+        const searchInput = document.getElementById("searchInput");
+        const clearBtn = document.getElementById("clearSearchBtn");
+
+        searchInput.addEventListener("input", (e) => {
+            currentSearch = e.target.value;
+            if (currentSearch.trim().length > 0) {
+                clearBtn.classList.remove("hidden");
+            } else {
+                clearBtn.classList.add("hidden");
+            }
+            renderBooks();
+        });
+
+        // Filtrar al hacer clic en una categoría (alterna: activa → Todas)
+        function filterByCategory(category) {
+            const same = currentCategory !== "Todas" &&
+                currentCategory.trim().toLowerCase() === String(category).trim().toLowerCase();
+            currentCategory = same ? "Todas" : category;
+            renderBooks();
+            scrollToCatalog();
+        }
+
+        // Limpiar todos los filtros
+        function clearSearch() {
+            currentSearch = "";
+            currentCategory = "Todas";
+            searchInput.value = "";
+            clearBtn.classList.add("hidden");
+            renderBooks();
+        }
+
+        // Desplegar / Ocultar la cuadrícula de categorías
+        let categoriesVisible = true;
+        function toggleCategories() {
+            const grid = document.getElementById("categoriesGrid");
+            const chevron = document.getElementById("bannerChevron");
+            categoriesVisible = !categoriesVisible;
+
+            if (categoriesVisible) {
+                grid.classList.remove("hidden");
+                chevron.style.transform = "rotate(0deg)";
+            } else {
+                grid.classList.add("hidden");
+                chevron.style.transform = "rotate(-90deg)";
+            }
+        }
+
+        // Navegación con flechas laterales del carrusel
+        function scrollCarousel(direction) {
+            const container = document.getElementById("booksContainer");
+            container.scrollBy({
+                left: direction * 220,
+                behavior: "smooth"
+            });
+        }
+
+        // Scroll suave hacia el catálogo
+        function scrollToCatalog() {
+            document.getElementById("catalogSection").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Funciones del Modal de Reserva
+        function openReserveModal(bookId = 1) {
+            // Sin sesión no se puede pedir: lo llevamos al login
+            if (!currentUser) {
+                openAuthModal('login');
+                return;
+            }
+
+            const modal = document.getElementById("bookModal");
+            const select = document.getElementById("modalBookSelect");
+            const successBox = document.getElementById("reserveSuccessBox");
+
+            // Poblar selector de libros
+            select.innerHTML = booksData.map(b => 
+                `<option value="${b.id}" ${b.id === bookId ? 'selected' : ''}>${b.title} — ${b.author}</option>`
+            ).join("");
+
+            // Rellenar los datos con la sesión del usuario (solo lectura)
+            document.getElementById("readerName").value = currentUser.nombre || "";
+            document.getElementById("readerEmail").value = currentUser.correo || "";
+            document.getElementById("readerCode").value = "Código #" + currentUser.id_usuarios;
+
+            // Establecer fecha por defecto (mañana)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById("reserveDate").value = tomorrow.toISOString().split("T")[0];
+
+            successBox.classList.add("hidden");
+            syncModalBook(bookId);
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function syncModalBook(bookId) {
+            selectedModalBookId = Number(bookId);
+            const book = booksData.find(b => b.id === selectedModalBookId) || booksData[0];
+            document.getElementById("modalCategoryTag").textContent = book.category;
+            document.getElementById("modalBookTitle").textContent = book.title;
+            document.getElementById("modalBookAuthor").textContent = `Escrito por ${book.author}`;
+            document.getElementById("modalBookSynopsis").textContent = book.synopsis;
+        }
+
+        function closeModal() {
+            closeModalAnimated('bookModal');
+        }
+
+        async function handleReservation(e) {
+            e.preventDefault();
+            if (!currentUser) { closeModal(); openAuthModal('login'); return; }
+
+            const date = document.getElementById("reserveDate").value;
+            const days = document.getElementById("loanDays").value;
+            const book = booksData.find(b => b.id === selectedModalBookId);
+            const successBox = document.getElementById("reserveSuccessBox");
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+
+            // Calcular fecha de devolución
+            const devolucion = new Date(date);
+            devolucion.setDate(devolucion.getDate() + Number(days));
+            const devolucionStr = devolucion.toISOString().split("T")[0];
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Sellando…";
+            try {
+                const res = await fetch("/prestamo/usuario", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        id_usuarios: currentUser.id_usuarios,
+                        id_libro: book.id,
+                        fecha_prestamo: date,
+                        fecha_devolucion: devolucionStr,
+                        estado: "Activo"
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "No se pudo registrar el préstamo");
+
+                successBox.className = "mt-3 p-3 rounded bg-[#294d32] text-[#f5eedc] border border-[#d4a338] text-sm font-semibold stamp-in";
+                successBox.innerHTML = `
+                    ✓ ¡Sello estampado, <strong>${currentUser.nombre}</strong>!<br>
+                    El tomo <em>"${book.title}"</em> queda registrado a tu nombre.<br>
+                    📅 Retiro: <strong>${date}</strong> · Devolución estimada: <strong>${devolucionStr}</strong><br>
+                    <button type="button" class="underline font-bold mt-1 cursor-pointer" onclick="closeModal(); openUserZone();">Ver mis préstamos →</button>
+                `;
+                successBox.classList.remove("hidden");
+            } catch (err) {
+                successBox.className = "mt-3 p-3 rounded bg-[#8f1d1d] text-[#fdf3e3] border border-[#5c1010] text-sm font-semibold shake";
+                successBox.textContent = "✗ " + err.message;
+                successBox.classList.remove("hidden");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Sellar Préstamo";
+            }
+        }
+
+        // =========================================================
+        //  ANIMACIONES: cierre suave de modales
+        // =========================================================
+        function closeModalAnimated(backdropId) {
+            const backdrop = document.getElementById(backdropId);
+            if (!backdrop || backdrop.classList.contains('hidden')) return;
+            const panel = backdrop.querySelector('.modal-panel');
+            backdrop.classList.add('is-closing');
+            if (panel) panel.classList.add('is-closing');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+                backdrop.classList.remove('flex', 'is-closing');
+                if (panel) panel.classList.remove('is-closing');
+            }, 200);
+        }
+
+        // Temblor + foco en el primer campo con error
+        function flagError(box) {
+            if (!box) return;
+            box.classList.remove('shake');
+            void box.offsetWidth; // reinicia la animación
+            box.classList.add('shake');
+        }
+
+        // =========================================================
+        //  SESIÓN: ESTADO LOCAL + PERSISTENCIA
+        // =========================================================
+        let currentUser = null;      // { id_usuarios, nombre, correo, rol, ... }
+        let currentUserDetail = null; // facultad o departamento
+        let selectedRole = 'estudiante';
+
+        function saveSession(usuario, detalle) {
+            currentUser = usuario;
+            currentUserDetail = detalle || null;
+            try {
+                localStorage.setItem('scriptorium_sesion', JSON.stringify({ usuario, detalle }));
+            } catch (e) { /* almacenamiento no disponible */ }
+            renderSessionBar();
+        }
+
+        function restoreSession() {
+            try {
+                const raw = localStorage.getItem('scriptorium_sesion');
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.usuario) {
+                    currentUser = parsed.usuario;
+                    currentUserDetail = parsed.detalle || null;
+                    renderSessionBar();
+                }
+            } catch (e) { /* ignorar sesión corrupta */ }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentUserDetail = null;
+            try { localStorage.removeItem('scriptorium_sesion'); } catch (e) {}
+            renderSessionBar();
+            closeUserZone();
+        }
+
+        function renderSessionBar() {
+            const guest = document.getElementById('guestActions');
+            const chip = document.getElementById('userChip');
+            if (!guest || !chip) return;
+
+            if (currentUser) {
+                guest.classList.add('hidden');
+                chip.classList.remove('hidden');
+                const iniciales = (currentUser.nombre || '?')
+                    .trim().split(/\s+/).slice(0, 2)
+                    .map(p => p[0]).join('').toUpperCase();
+                document.getElementById('userAvatar').textContent = iniciales || '?';
+                document.getElementById('userChipName').textContent = currentUser.nombre;
+                const tag = document.getElementById('userRolTag');
+                tag.textContent = currentUser.rol === 'profesor' ? 'Profesor' : 'Estudiante';
+                tag.classList.toggle('rol-profesor', currentUser.rol === 'profesor');
+            } else {
+                guest.classList.remove('hidden');
+                chip.classList.add('hidden');
+            }
+        }
+
+        // =========================================================
+        //  MODAL DE ACCESO
+        // =========================================================
+        function openAuthModal(tab = 'login') {
+            switchAuthTab(tab);
+            document.getElementById('authError').classList.add('hidden');
+            document.getElementById('authOk').classList.add('hidden');
+            const modal = document.getElementById('authModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                const first = tab === 'login' ? document.getElementById('loginCorreo') : document.getElementById('regNombre');
+                if (first) first.focus();
+            }, 60);
+        }
+
+        function closeAuthModal() {
+            closeModalAnimated('authModal');
+        }
+
+        function switchAuthTab(tab) {
+            const isLogin = tab === 'login';
+            document.getElementById('tabLogin').classList.toggle('active', isLogin);
+            document.getElementById('tabRegistro').classList.toggle('active', !isLogin);
+            document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+            document.getElementById('registroForm').classList.toggle('hidden', isLogin);
+            document.getElementById('authError').classList.add('hidden');
+            document.getElementById('authOk').classList.add('hidden');
+        }
+
+        function pickRole(rol) {
+            selectedRole = rol;
+            document.getElementById('roleEstudiante').classList.toggle('selected', rol === 'estudiante');
+            document.getElementById('roleProfesor').classList.toggle('selected', rol === 'profesor');
+            const label = document.getElementById('regRolLabel');
+            const input = document.getElementById('regRolDetalle');
+            if (rol === 'estudiante') {
+                label.textContent = 'Facultad';
+                input.placeholder = 'Ej. Ingeniería';
+                input.required = true;
+            } else {
+                label.textContent = 'Departamento';
+                input.placeholder = 'Ej. Ciencias Humanas';
+                input.required = true;
+            }
+        }
+
+        function showAuthError(msg) {
+            const box = document.getElementById('authError');
+            box.textContent = msg;
+            box.classList.remove('hidden', 'fade-up');
+            void box.offsetWidth;
+            box.classList.add('fade-up', 'shake');
+            document.getElementById('authOk').classList.add('hidden');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const correo = document.getElementById('loginCorreo').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Verificando…';
+            try {
+                const res = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ correo, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'No se pudo iniciar sesión');
+
+                saveSession(data.usuario, data.detalle);
+                closeAuthModal();
+                e.target.reset();
+                openUserZone(); // lo lleva a su zona personal
+            } catch (err) {
+                showAuthError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Entrar al Scriptorium';
+            }
+        }
+
+        async function handleRegistro(e) {
+            e.preventDefault();
+            const payload = {
+                nombre: document.getElementById('regNombre').value.trim(),
+                correo: document.getElementById('regCorreo').value.trim(),
+                telefono: document.getElementById('regTelefono').value.trim(),
+                password: document.getElementById('regPassword').value,
+                rol: selectedRole
+            };
+            const detalle = document.getElementById('regRolDetalle').value.trim();
+            if (selectedRole === 'estudiante') payload.facultad = detalle;
+            else payload.departamento = detalle;
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Guardando…';
+            try {
+                const res = await fetch('/registro', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'No se pudo crear la cuenta');
+
+                // Iniciar sesión automáticamente
+                const resLogin = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ correo: payload.correo, password: payload.password })
+                });
+                const dataLogin = await resLogin.json();
+                if (!resLogin.ok) throw new Error(dataLogin.error || 'Cuenta creada, pero no se pudo iniciar sesión');
+
+                saveSession(dataLogin.usuario, dataLogin.detalle);
+                closeAuthModal();
+                e.target.reset();
+                openUserZone();
+            } catch (err) {
+                showAuthError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Crear mi cuenta';
+            }
+        }
+
+        // =========================================================
+        //  ZONA DE USUARIO
+        // =========================================================
+        function openUserZone() {
+            if (!currentUser) { openAuthModal('login'); return; }
+
+            document.getElementById('uzAvatar').textContent =
+                (currentUser.nombre || '?').trim().split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+            document.getElementById('uzName').textContent = currentUser.nombre;
+            document.getElementById('uzEmail').textContent = currentUser.correo;
+
+            const rolTag = document.getElementById('uzRol');
+            rolTag.textContent = currentUser.rol === 'profesor' ? 'Profesor' : 'Estudiante';
+            rolTag.classList.toggle('rol-profesor', currentUser.rol === 'profesor');
+
+            const det = document.getElementById('uzDetalle');
+            if (currentUser.rol === 'profesor' && currentUserDetail && currentUserDetail.departamento) {
+                det.textContent = 'Dept. ' + currentUserDetail.departamento;
+            } else if (currentUserDetail && currentUserDetail.facultad) {
+                det.textContent = 'Facultad de ' + currentUserDetail.facultad;
+            } else {
+                det.textContent = '';
+            }
+            document.getElementById('uzCodigo').textContent =
+                'Código #' + currentUser.id_usuarios;
+
+            // Selector de libros
+            const sel = document.getElementById('uzBook');
+            sel.innerHTML = booksData.map(b =>
+                `<option value="${b.id}">${b.title} — ${b.author}</option>`
+            ).join("");
+
+            // Fecha por defecto: mañana
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('uzDate').value = tomorrow.toISOString().split("T")[0];
+
+            document.getElementById('uzLoanMsg').classList.add('hidden');
+
+            const modal = document.getElementById('userZoneModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            loadUserLoans();
+        }
+
+        function closeUserZone() {
+            closeModalAnimated('userZoneModal');
+        }
+
+        function loanStatusInfo(estado, fechaDev) {
+            const est = (estado || '').toLowerCase();
+            if (est === 'devuelto') return { cls: 'loan-returned', badge: 'status-devuelto', label: 'Devuelto' };
+            const hoy = new Date().toISOString().split('T')[0];
+            if (fechaDev && fechaDev < hoy) return { cls: 'loan-overdue', badge: 'status-retrasado', label: 'Retrasado' };
+            return { cls: 'loan-active', badge: 'status-activo', label: 'Activo' };
+        }
+
+        async function loadUserLoans() {
+            const box = document.getElementById('uzLoans');
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`/usuario/${currentUser.id_usuarios}/prestamos`);
+                if (!res.ok) throw new Error('No se pudieron cargar los préstamos');
+                const loans = await res.json();
+
+                if (!loans.length) {
+                    box.innerHTML = `<div class="empty-loans">
+                        Aún no tienes préstamos.<br>¡Solicita tu primer tomo arriba! 📖
+                    </div>`;
+                    return;
+                }
+
+                box.innerHTML = loans.map(l => {
+                    const info = loanStatusInfo(l.estado, l.fecha_devolucion);
+                    const titulo = l.libro ? l.libro.titulo : 'Tomo sin título';
+                    const autor = l.libro ? l.libro.autor : '';
+                    const puedeDevolver = info.label !== 'Devuelto';
+                    return `
+                        <div class="loan-card ${info.cls}">
+                            <div class="loan-info">
+                                <div class="loan-title">${titulo}</div>
+                                <div class="loan-dates">
+                                    ${autor ? `<em>${autor}</em><br>` : ''}
+                                    📅 Retiro: <strong>${l.fecha_prestamo || '—'}</strong> ·
+                                    Devolución: <strong>${l.fecha_devolucion || '—'}</strong>
+                                </div>
+                            </div>
+                            <span class="loan-status ${info.badge}">${info.label}</span>
+                            ${puedeDevolver ? `<button class="btn-return" onclick="returnLoan(${l.id_prestamo})">Devolver</button>` : ''}
+                        </div>`;
+                }).join('');
+            } catch (err) {
+                box.innerHTML = `<div class="empty-loans">⚠ ${err.message}</div>`;
+            }
+        }
+
+        async function handleUserLoan(e) {
+            e.preventDefault();
+            if (!currentUser) { closeUserZone(); openAuthModal('login'); return; }
+
+            const idLibro = Number(document.getElementById('uzBook').value);
+            const dias = Number(document.getElementById('uzDays').value);
+            const fechaRetiro = document.getElementById('uzDate').value;
+            const msg = document.getElementById('uzLoanMsg');
+
+            const dev = new Date(fechaRetiro);
+            dev.setDate(dev.getDate() + dias);
+            const fechaDev = dev.toISOString().split("T")[0];
+
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.textContent = 'Sellando…';
+            try {
+                const res = await fetch('/prestamo/usuario', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        id_usuarios: currentUser.id_usuarios,
+                        id_libro: idLibro,
+                        fecha_prestamo: fechaRetiro,
+                        fecha_devolucion: fechaDev,
+                        estado: 'Activo'
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'No se pudo registrar el préstamo');
+
+                const libro = booksData.find(b => b.id === idLibro);
+                const box = document.getElementById('uzLoanMsg');
+                box.className = 'mt-3 p-3 rounded text-sm font-semibold border bg-[#294d32] text-[#f5eedc] border-[#d4a338] stamp-in';
+                box.innerHTML = `✓ ¡Sello estampado! Prestaste <em>"${libro ? libro.title : 'el tomo'}"</em> hasta el <strong>${fechaDev}</strong>.`;
+                box.classList.remove('hidden');
+                loadUserLoans();
+            } catch (err) {
+                const box = document.getElementById('uzLoanMsg');
+                box.className = 'mt-3 p-3 rounded text-sm font-semibold border bg-[#8f1d1d] text-[#fdf3e3] border-[#5c1010] shake';
+                box.textContent = '✗ ' + err.message;
+                box.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Sellar mi préstamo';
+            }
+        }
+
+        async function returnLoan(idPrestamo) {
+            try {
+                const res = await fetch(`/prestamo/${idPrestamo}/devolver`, { method: 'PATCH' });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'No se pudo marcar como devuelto');
+                loadUserLoans();
+            } catch (err) {
+                alert('✗ ' + err.message);
+            }
+        }
+
+        // Cerrar zona de usuario al hacer clic fuera
+        document.getElementById('userZoneModal').addEventListener('click', (e) => {
+            if (e.target.id === 'userZoneModal') closeUserZone();
+        });
+        // Cerrar acceso al hacer clic fuera
+        document.getElementById('authModal').addEventListener('click', (e) => {
+            if (e.target.id === 'authModal') closeAuthModal();
+        });
+
+        // ===== Modal de Políticas =====
+        function openPolicy(section) {            const modal = document.getElementById("policyModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            document.body.style.overflow = "hidden";
+            if (section) scrollPolicy(section, false);
+        }
+
+        function closePolicy() {
+            closeModalAnimated('policyModal');
+            setTimeout(() => { document.body.style.overflow = ""; }, 210);
+        }
+
+        function scrollPolicy(section, smooth = true) {
+            const content = document.getElementById("policyContent");
+            const el = document.getElementById("policy-" + section);
+            if (!content || !el) return;
+            content.scrollTo({
+                top: Math.max(0, el.offsetTop - content.offsetTop - 8),
+                behavior: smooth ? "smooth" : "auto"
+            });
+        }
+
+        // Cerrar políticas al hacer clic fuera del pergamino
+        document.getElementById("policyModal").addEventListener("click", (e) => {
+            if (e.target.id === "policyModal") {
+                closePolicy();
+            }
+        });
+
+        // Tecla Escape cierra cualquier modal abierto
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closePolicy();
+                closeModal();
+                closeAuthModal();
+                closeUserZone();
+            }
+        });
+
+        // Cerrar modal al hacer clic fuera del pergamino
+        document.getElementById("bookModal").addEventListener("click", (e) => {
+            if (e.target.id === "bookModal") {
+                closeModal();
+            }
+        });
+
+        // Inicializar renderizado al cargar la página
+        window.addEventListener("DOMContentLoaded", () => {
+            renderBooks();
+            loadCategories();
+            restoreSession();
+        });
+    </script>
+
+    <!-- =========================================================
+         BOTÓN FLOTANTE DE WHATSAPP (siempre visible)
+         ========================================================= -->
+    <a href="https://wa.me/573208546588?text=Hola%2C%20necesito%20informaci%C3%B3n%20de%20la%20biblioteca"
+       target="_blank" rel="noopener noreferrer"
+       class="whatsapp-float"
+       aria-label="Chatea con nosotros por WhatsApp"
+       title="Escríbenos por WhatsApp">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.26.6 4.47 1.73 6.42L3.2 28.8l6.55-1.7a12.74 12.74 0 0 0 6.25 1.62h.01c7.06 0 12.8-5.74 12.8-12.8s-5.74-12.72-12.8-12.72zm0 23.36h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.02 1.05 1.07-3.92-.25-.4a10.57 10.57 0 0 1-1.62-5.65c0-5.87 4.78-10.64 10.65-10.64 2.84 0 5.51 1.11 7.52 3.12a10.58 10.58 0 0 1 3.12 7.53c0 5.87-4.78 10.64-10.65 10.64zm5.84-7.97c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.71.16-.21.32-.82 1.04-1 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.89-1.78-2.21-.18-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.71-1.71-.97-2.34-.26-.61-.52-.53-.71-.54l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.11 1.09-1.11 2.65s1.14 3.08 1.3 3.29c.16.21 2.24 3.42 5.43 4.8.76.33 1.35.52 1.81.67.76.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.39.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg>
+    </a>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Dependencias
+node_modules/
+
+# Variables de secreto (¡NUNCA subir!)
+.env
+
+# Archivos de prueba / diagnóstico
+_test_update.js
+*.log
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
