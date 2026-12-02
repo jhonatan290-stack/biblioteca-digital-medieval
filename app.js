@@ -1,12 +1,28 @@
-require('dotenv').config()
+const path = require('path')
 const express = require('express')
 const crypto = require('crypto')
 const { createClient } = require('@supabase/supabase-js')
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_ANON_KEY)
+// En local se lee .env; en Vercel las variables se configuran en el panel
+try { require('dotenv').config() } catch (e) { /* dotenv no disponible */ }
+
+// Fallo claro si faltan las credenciales (en vez de un 500 genérico)
+if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+  console.error(
+    'FALTAN VARIABLES DE ENTORNO: SUPABASE_URL y SUPABASE_ANON_KEY.\n' +
+    'En Vercel: Project Settings → Environment Variables.'
+  )
+}
+
+const supabase = createClient(
+  process.env.SUPABASE_URL || 'https://placeholder.supabase.co',
+  process.env.SUPABASE_ANON_KEY || 'placeholder-key'
+)
 const app = express()
 app.use(express.json())
-app.use(express.static('public'))
+
+// Ruta absoluta: en Vercel el directorio de trabajo no es la raíz del proyecto
+app.use(express.static(path.join(__dirname, 'public')))
 
 // =========================================================
 //  UTILIDADES DE CONTRASEÑA (scrypt de Node, sin dependencias)
@@ -389,5 +405,14 @@ app.patch('/prestamo/:id/devolver', async (req, res) => {
   res.json(data[0])
 })
 
-const port = Number(process.env.PORT || 3000)
-app.listen(port, () => console.log(`Escuchando en http://localhost:${port}`))
+// =========================================================
+//  ARRANQUE
+//  - En Vercel se exporta la app (serverless, sin listen)
+//  - En local (node app.js) se abre el puerto
+// =========================================================
+module.exports = app
+
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT || 3000)
+  app.listen(port, () => console.log(`Escuchando en http://localhost:${port}`))
+}
