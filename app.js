@@ -7,12 +7,18 @@ const { createClient } = require('@supabase/supabase-js')
 try { require('dotenv').config() } catch (e) { /* dotenv no disponible */ }
 
 // Fallo claro si faltan las credenciales (en vez de un 500 genérico)
-if (!process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY) {
+const ENV_INCOMPLETA = !process.env.SUPABASE_URL || !process.env.SUPABASE_ANON_KEY
+if (ENV_INCOMPLETA) {
   console.error(
     'FALTAN VARIABLES DE ENTORNO: SUPABASE_URL y SUPABASE_ANON_KEY.\n' +
     'En Vercel: Project Settings → Environment Variables.'
   )
 }
+
+// Mensaje útil cuando la BD no responde por falta de configuración
+const MSG_BD = ENV_INCOMPLETA
+  ? 'Base de datos no configurada: faltan SUPABASE_URL y SUPABASE_ANON_KEY en las variables de entorno de Vercel.'
+  : 'Fallo de base de datos'
 
 const supabase = createClient(
   process.env.SUPABASE_URL || 'https://placeholder.supabase.co',
@@ -80,50 +86,50 @@ function publicUser(u) {
 
 app.get('/biblioteca', async (req, res) => {
   const { data, error } = await supabase.from('biblioteca').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 app.get('/categoria', async (req, res) => {
   const { data, error } = await supabase.from('categoria').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 app.get('/copia', async (req, res) => {
   const { data, error } = await supabase.from('copia').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 app.get('/estudiante', async (req, res) => {
   const { data, error } = await supabase.from('estudiante').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 app.get('/libro', async (req, res) => {
   const { data, error } = await supabase.from('libro').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 app.get('/prestamo', async (req, res) => {
   const { data, error } = await supabase.from('prestamo').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 app.get('/profesor', async (req, res) => {
   const { data, error } = await supabase.from('profesor').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 
 
 app.get('/usuarios', async (req, res) => {
   const { data, error } = await supabase.from('usuarios').select('*')
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   res.json(data)
 })
 app.get('/categoria/:id', async (req, res) => {
@@ -254,7 +260,7 @@ app.post('/registro', async (req, res) => {
   // ¿El correo ya está registrado?
   const { data: existe, error: errExiste } = await supabase
     .from('usuarios').select('id_usuarios').eq('correo', correo).maybeSingle()
-  if (errExiste) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (errExiste) return res.status(502).json({ error: MSG_BD })
   if (existe) return res.status(409).json({ error: 'Ese correo ya tiene una cuenta' })
 
   try {
@@ -311,7 +317,7 @@ app.post('/login', async (req, res) => {
 
   const { data: user, error } = await supabase
     .from('usuarios').select('*').eq('correo', correo).maybeSingle()
-  if (error) return res.status(502).json({ error: 'Fallo de base de datos' })
+  if (error) return res.status(502).json({ error: MSG_BD })
   if (!user) return res.status(401).json({ error: 'Correo o contraseña incorrectos' })
   if (!user.password_hash) {
     return res.status(401).json({ error: 'Esta cuenta no tiene contraseña configurada. Ejecuta migracion_login.sql en Supabase.' })
