@@ -812,8 +812,11 @@
             .parchment-body h3 {
                 font-size: 1.45rem;
             }
-            #booksContainer h4 {
+            #booksContainer h3 {
                 font-size: 13.5px;
+            }
+            #categoriesGrid h3 {
+                font-size: 15px;
             }
             #booksContainer p {
                 font-size: 12px;
@@ -3074,9 +3077,9 @@
                 return `
                     <div onclick='filterByCategory(${JSON.stringify(cat.nombre)})' data-cat="${key}" class="category-frame rounded-md p-3 flex flex-col items-center text-center cursor-pointer">
                         <div class="w-20 h-20 flex items-center justify-center mb-1">${icon}</div>
-                        <h4 class="font-cinzel-dec font-bold text-[15px] tracking-wide text-[#8b2626]">
+                        <h3 class="font-cinzel-dec font-bold text-[15px] tracking-wide text-[#8b2626]">
                             ${cat.nombre.trim()}
-                        </h4>
+                        </h3>
                         <p class="text-[13px] font-bold text-[#5c4330] mt-1">${count} ${count === 1 ? "Libro" : "Libros"}</p>
                     </div>`;
             }).join("");
@@ -3154,9 +3157,9 @@
 
                     <!-- Metadatos limpios del libro -->
                     <div class="mt-2 mb-2 px-0.5">
-                        <h4 class="font-cinzel font-bold text-[11px] leading-snug text-[#2b1d12] group-hover:text-[#8b2626] transition-colors line-clamp-2">
+                        <h3 class="font-cinzel font-bold text-[11px] leading-snug text-[#2b1d12] group-hover:text-[#8b2626] transition-colors line-clamp-2">
                             ${book.title}
-                        </h4>
+                        </h3>
                         <p class="text-[10px] font-semibold text-[#5c4330] mt-0.5 line-clamp-2">
                             ${book.author}
                         </p>
