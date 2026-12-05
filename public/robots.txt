@@ -1,0 +1,6 @@
+# Biblioteca Digital Medieval - instrucciones para los rastreadores
+User-agent: *
+Allow: /
+
+# Archivo del mapa del sitio
+Sitemap: https://biblioteca-digital-roan.vercel.app/sitemap.xml

@@ -3,8 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Biblioteca Digital Medieval: consulta el catálogo de libros, filtra por categorías y solicita préstamos en línea de forma rápida y sencilla.">
-    <title>Biblioteca Digital Medieval - Tu Universo de Conocimiento</title>
+    <meta name="description" content="Biblioteca Digital Medieval: consulta el catálogo de 35 libros en 13 categorías y solicita préstamos en línea de forma rápida y sencilla.">
+    <title>Biblioteca Digital Medieval · Catálogo y préstamos de libros</title>
+
+    <!-- SEO: vista previa al compartir (WhatsApp / Facebook) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Biblioteca Digital Medieval">
+    <meta property="og:description" content="Catálogo de 35 libros en 13 categorías. Pide prestado tu libro en línea.">
+    <meta property="og:image" content="https://biblioteca-digital-roan.vercel.app/compartir.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://biblioteca-digital-roan.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Biblioteca Digital Medieval">
+    <meta name="twitter:description" content="Catálogo de 35 libros en 13 categorías. Pide prestado tu libro en línea.">
+    <meta name="twitter:image" content="https://biblioteca-digital-roan.vercel.app/compartir.png">
+    <!-- Search Console: pega aquí tu etiqueta cuando la tengas
+    <meta name="google-site-verification" content="AQUI_TU_ETIQUETA"> -->
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Tipografías Medievales y Clásicas -->
@@ -1405,9 +1420,9 @@
                  --------------------------------------------------------- -->
             <section id="catalogSection" class="mt-9">
                 <div class="flex flex-col items-center justify-center mb-5">
-                    <h3 class="font-cinzel font-bold text-xl text-[#2b1d12] tracking-wide text-center">
+                    <h2 style="font-size:1.45rem" class="font-cinzel font-bold text-xl text-[#2b1d12] tracking-wide text-center">
                         <span class="drop-cap">D</span>estacados / <span class="text-[#8b2626]">N</span>ovedades
-                    </h3>
+                    </h2>
                     <span id="filterBadge" class="hidden mt-2 text-xs font-cinzel font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#8f1d1d] text-[#f7ebd2] shadow">
                         Mostrando filtro activo
                     </span>
@@ -1457,6 +1472,7 @@
                  ESTANDARTE DESPLEGABLE: "SELECCIONAR CATEGORÍAS"
                  --------------------------------------------------------- -->
             <section class="mt-10">
+                <h2 class="sr-only">Categorías de libros</h2>
                 <div class="relative flex items-center justify-center max-w-3xl mx-auto">
                     <!-- Remache / Punta de lanza izquierda -->
                     <div class="hidden sm:flex items-center -mr-2 z-10">
