@@ -1469,6 +1469,27 @@
                         Mostrar todos los tomos
                     </button>
                 </div>
+
+                <!-- Paginador del catálogo: máximo 8 libros por página -->
+                <div id="booksPagination" class="hidden mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <!-- Texto de rango -->
+                    <p id="pageRangeText" class="font-cinzel text-xs sm:text-sm font-semibold text-[#5c4330]"></p>
+
+                    <!-- Botones de página -->
+                    <div class="flex items-center gap-1.5">
+                        <button id="pagePrev" onclick="changePage(currentPage - 1)"
+                            class="btn-medieval btn-gold font-cinzel text-xs font-bold px-3 py-2 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            aria-label="Página anterior">
+                            ◀ Anterior
+                        </button>
+                        <div id="pageNums" class="flex items-center gap-1.5"></div>
+                        <button id="pageNext" onclick="changePage(currentPage + 1)"
+                            class="btn-medieval btn-gold font-cinzel text-xs font-bold px-3 py-2 rounded cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                            aria-label="Página siguiente">
+                            Siguiente ▶
+                        </button>
+                    </div>
+                </div>
             </section>
 
             <!-- ---------------------------------------------------------
@@ -2908,6 +2929,10 @@
         let currentCategory = "Todas";
         let selectedModalBookId = 1;
 
+        // ---- Paginador del catálogo (máx. 8 libros por pantalla) ----
+        const BOOKS_PER_PAGE = 8;
+        let currentPage = 1;
+
         // Íconos grabados disponibles para las tarjetas de categoría
         const categoryIcons = {
             fabula: `<svg viewBox="0 0 100 100" class="w-20 h-20">
@@ -3138,11 +3163,27 @@
             if (filtered.length === 0) {
                 container.innerHTML = "";
                 noResults.classList.remove("hidden");
+                document.getElementById("booksPagination").classList.add("hidden");
                 return;
             }
 
             noResults.classList.add("hidden");
-            container.innerHTML = filtered.map(book => `
+
+            // ---- Paginación: máximo BOOKS_PER_PAGE libros por pantalla ----
+            const totalPages = Math.max(1, Math.ceil(filtered.length / BOOKS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * BOOKS_PER_PAGE;
+            const pageBooks = filtered.slice(startIndex, startIndex + BOOKS_PER_PAGE);
+
+            renderPagination(totalPages, filtered.length, startIndex, pageBooks.length);
+            renderBookCards(pageBooks, container);
+        }
+
+        // Dibuja las tarjetas de los libros de la página actual
+        function renderBookCards(list, container) {
+            container.innerHTML = list.map(book => `
                 <article onclick="openReserveModal(${book.id})" class="group flex flex-col cursor-pointer">
                     <!-- Portada del Libro Antiguo -->
                     <div class="book-tome w-full aspect-[7/10] rounded-md overflow-hidden border border-[#3d2510] bg-[#3b2312] relative">
@@ -3178,12 +3219,56 @@
             `).join("");
         }
 
+        // Dibuja los botones del paginador debajo del catálogo
+        function renderPagination(totalPages, total, startIndex, shownCount) {
+            const wrap = document.getElementById("booksPagination");
+            if (totalPages <= 1) {
+                wrap.classList.add("hidden");
+                return;
+            }
+            wrap.classList.remove("hidden");
+
+            // Texto: "Mostrando 1-8 de 35 libros"
+            const from = total === 0 ? 0 : startIndex + 1;
+            const to = startIndex + shownCount;
+            document.getElementById("pageRangeText").textContent =
+                `Mostrando ${from}–${to} de ${total} libros`;
+
+            // Botones numerados
+            const nums = document.getElementById("pageNums");
+            let html = "";
+            for (let p = 1; p <= totalPages; p++) {
+                const activa = p === currentPage;
+                html += `<button onclick="changePage(${p})"
+                    aria-label="Página ${p}" ${activa ? 'aria-current="page"' : ""}
+                    class="font-cinzel text-xs font-bold w-8 h-8 rounded cursor-pointer transition-colors ${activa
+                        ? "bg-[#8f1d1d] text-[#f7ebd2] shadow"
+                        : "bg-[#e8d5b0] text-[#5c4330] border border-[#8c6638] hover:bg-[#d9c096]"}">${p}</button>`;
+            }
+            nums.innerHTML = html;
+
+            // Anterior / Siguiente
+            const prev = document.getElementById("pagePrev");
+            const next = document.getElementById("pageNext");
+            prev.disabled = currentPage <= 1;
+            next.disabled = currentPage >= totalPages;
+        }
+
+        // Cambia a la página n y vuelve al inicio del catálogo
+        function changePage(n) {
+            if (n < 1) return;
+            currentPage = n;
+            renderBooks();
+            scrollToCatalog();
+        }
+
         // Evento de búsqueda en tiempo real
         const searchInput = document.getElementById("searchInput");
         const clearBtn = document.getElementById("clearSearchBtn");
 
         searchInput.addEventListener("input", (e) => {
             currentSearch = e.target.value;
+            currentPage = 1;
             if (currentSearch.trim().length > 0) {
                 clearBtn.classList.remove("hidden");
             } else {
@@ -3197,6 +3282,7 @@
             const same = currentCategory !== "Todas" &&
                 currentCategory.trim().toLowerCase() === String(category).trim().toLowerCase();
             currentCategory = same ? "Todas" : category;
+            currentPage = 1;
             renderBooks();
             scrollToCatalog();
         }
@@ -3205,6 +3291,7 @@
         function clearSearch() {
             currentSearch = "";
             currentCategory = "Todas";
+            currentPage = 1;
             searchInput.value = "";
             clearBtn.classList.add("hidden");
             renderBooks();
